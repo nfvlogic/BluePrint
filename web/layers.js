@@ -8,7 +8,7 @@ let action = null, step = 0;  // the action being followed, and how far
 const LEAN = 26 * Math.PI / 180, ALONG = Math.cos(LEAN), DOWN = Math.sin(LEAN);
 const PLATE = { u: 560, v: 390, gap: 310 }, CARD = { u: 156, v: 108 };
 const PLACES = [[95, 130], [280, 130], [465, 130], [95, 282], [280, 282], [465, 282]];  // where cards stand on a floor
-const TINTS = ["59,130,246", "214,226,242", "245,158,11"];  // the three floors of the logo
+const TINTS = ["26,160,255", "222,234,248", "255,170,28"];  // the three floors of the logo
 const ICONS = {
   screen: "M2 4h20v14H2zM2 8h20M8 22h8M12 18v4",
   code: "M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16",
@@ -119,6 +119,31 @@ function walk(n) {
   if (part === at) stack(); else go(part);
 }
 
+/** The fact a card shows about itself: a screen's or a file's web address, or what a table keeps. */
+function fact(p) {
+  const named = [...p.says.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
+  const found = p.kind === "table" ? named : named.filter((n) => n.startsWith("/"));
+  if (!found.length) return "";
+  let said = found[0], n = 1;
+  while (p.kind === "table" && n < found.length && `${said} · ${found[n]}`.length <= 19) said += ` · ${found[n++]}`;
+  if (said.length > 20) said = said.slice(0, 19) + "…";
+  return found.length > n ? `${said} +${found.length - n}` : said;
+}
+
+/** One floor as a panel like the logo's: a thin edge, a tinted face that fills toward the front, and a bright rim. */
+function pane(floor, tint) {
+  const slab = (drop, more) => `<g transform="translate(0 ${drop})"><rect transform="${lie(floor, 0, 0)}" width="${PLATE.u}" height="${PLATE.v}" rx="40" ${more}/></g>`;
+  return slab(6, `fill="rgba(${tint},.18)" stroke="rgba(${tint},.45)"`) +
+    slab(0, `fill="url(#panel${floor})"`) +
+    slab(0, `class="rim" stroke="rgb(${tint})" style="--tint:${tint}"`);
+}
+
+/** The colour of each panel: faint at the back, full at the front. */
+function paints(floors) {
+  return TINTS.slice(0, floors).map((t, n) => `<linearGradient id="panel${n}" x1="1" y1="0" x2="0" y2="1">` +
+    [[0, .09], [.55, .15], [1, .42]].map(([at, much]) => `<stop offset="${at}" stop-color="rgb(${t})" stop-opacity="${much}"/>`).join("") + `</linearGradient>`).join("");
+}
+
 /** Draw the floors of the project that is open. */
 function stack() {
   if (!flat) return;
@@ -138,8 +163,20 @@ function stack() {
   for (let floor = levels.length - 1; floor >= 0; floor--) {
     const level = levels[floor], tint = TINTS[floor], name = level.cards.length > PLACES.length ? `${PLACES.length} of ${level.cards.length}` : `${level.cards.length}`;
     out.push(`<g class="floor" style="animation-delay:${floor * .12}s">` +
-      `<rect transform="${lie(floor, 0, 0)}" width="${PLATE.u}" height="${PLATE.v}" rx="34" fill="rgba(${tint},.13)" stroke="rgba(${tint},.65)"/>` +
+      pane(floor, tint) +
       `<text transform="${lie(floor, 30, 42)}" class="title">${level.name}<tspan dx="12">${level.says} · ${name}</tspan></text></g>`);
+  }
+
+  // At rest, one beam between two floors says how much they have to do with each other. Single lines show on request.
+  const floorOf = new Map(levels.flatMap((level, n) => level.cards.map((p) => [p.i, n])));
+  for (let floor = 0; !action && floor < levels.length - 1; floor++) {
+    const n = joins.filter((j) => [floorOf.get(j.a.i), floorOf.get(j.b.i)].sort().join() === `${floor},${floor + 1}`).length;
+    if (!n) continue;
+    const [x, y] = onto(floor, 470, PLATE.v), end = y + PLATE.gap - 30, mid = (y + end) / 2 + 8;
+    out.push(`<g class="beam"><path id="beam${floor}" d="M${x} ${y + 6} V${end}"/>` +
+      `<circle r="8" cx="${x}" cy="${y + 6}" fill="rgb(${TINTS[floor]})"/><circle r="8" cx="${x}" cy="${end}" fill="rgb(${TINTS[floor + 1]})"/>` +
+      (calm ? "" : `<circle r="3" fill="#fff"><animateMotion dur="3.6s" repeatCount="indefinite"><mpath href="#beam${floor}"/></animateMotion></circle>`) +
+      `<rect x="${x - 46}" y="${mid - 15}" width="92" height="28" rx="14"/><text x="${x}" y="${mid + 4}">${many(n, "link")}</text></g>`);
   }
 
   const route = [];  // the followed action, as lines from one card to the next
@@ -156,28 +193,30 @@ function stack() {
     const bow = a.floor === b.floor ? [-dy / length * 34, dx / length * 34] : [((a.x + b.x) / 2 < middle ? -1 : 1) * (60 + n % 4 * 16), 0];
     const start = [a.x + dx / length * 50, a.y + dy / length * 50], end = [b.x - dx / length * 62, b.y - dy / length * 62];
     const path = `M${start} Q${[(a.x + b.x) / 2 + bow[0], (a.y + b.y) / 2 + bow[1]]} ${end}`;
-    const moving = action ? j.now : n < 12;
+    const moving = action && j.now;
     out.push(`<g class="join${action ? (j.on ? " lit" : " dim") : ""}" data-a="${j.a.i}" data-b="${j.b.i}"><path id="join${n}" d="${path}" stroke-dasharray="${DASH[j.sure].join(" ")}" marker-end="url(#head)"/>` +
-      (!calm && moving ? `<circle r="2.2"><animateMotion dur="${action ? 3.5 : 7 + n % 5}s" begin="${action ? 0 : -n * 1.3}s" repeatCount="indefinite"><mpath href="#join${n}"/></animateMotion></circle>` : "") + `</g>`);
+      (!calm && moving ? `<circle r="3.4"><animateMotion dur="3.5s" repeatCount="indefinite"><mpath href="#join${n}"/></animateMotion></circle>` : "") + `</g>`);
   });
 
   for (const { p, floor, level } of spots.values()) {
     const [u, v] = PLACES[shownOn[floor].indexOf(p)], tint = TINTS[floor], inside = p.kids.length;
     const name = p.name.length > 17 ? p.name.slice(0, 16) + "…" : p.name;
-    const note = p.kind === "table" ? "table" : inside ? many(inside, "part") : p.end ? many(p.end, "line") : "file";
+    const note = fact(p) || (p.kind === "table" ? "table" : inside ? many(inside, "part") : p.end ? many(p.end, "line") : "file");
     const numbers = action ? action.steps.flatMap((s, n) => (s.card === p ? [n + 1] : [])) : [];
     const state = !action ? (p.i === here ? " on" : "") : action.steps[step].card === p ? " on" : numbers.length ? "" : " dim";
     out.push(`<g class="card${state}" data-part="${p.i}" tabindex="0" role="button" aria-label="${esc(p.name)}" style="--tint:${tint};animation-delay:${.2 + floor * .12}s">` +
-      `<g transform="${lie(floor, u - CARD.u / 2, v - CARD.v / 2)}"><rect width="${CARD.u}" height="${CARD.v}" rx="16"/>` +
+      `<g class="rise">` +
+      `<g transform="${lie(floor, u - CARD.u / 2, v - CARD.v / 2)}"><rect class="face" width="${CARD.u}" height="${CARD.v}" rx="18"/>` +
       `<path transform="translate(${CARD.u / 2 - 17} 14) scale(1.4)" d="${ICONS[p.kind === "table" ? "data" : level.icon]}"/>` +
-      `<text x="${CARD.u / 2}" y="73">${esc(name)}</text><text x="${CARD.u / 2}" y="92" class="note">${note}</text>` +
-      (numbers.length ? `<rect class="badge" x="4" y="4" width="${17 + String(numbers).length * 8}" height="25" rx="12"/><text x="${12.5 + String(numbers).length * 4}" y="21" class="number">${numbers.join(",")}</text>` : "") + `</g></g>`);
+      `<text x="${CARD.u / 2}" y="73">${esc(name)}</text><text x="${CARD.u / 2}" y="92" class="note">${esc(note)}</text>` +
+      (numbers.length ? `<rect class="badge" x="4" y="4" width="${17 + String(numbers).length * 8}" height="25" rx="12"/><text x="${12.5 + String(numbers).length * 4}" y="21" class="number">${numbers.join(",")}</text>` : "") + `</g></g></g>`);
   }
 
   const low = (levels.length - 1) * PLATE.gap, wide = (PLATE.u + PLATE.v) * ALONG;
   svg.setAttribute("viewBox", `-30 ${-PLATE.u * DOWN - 20} ${wide + 60} ${low + (PLATE.u + PLATE.v) * DOWN + 40}`);
-  svg.innerHTML = `<defs><marker id="head" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1l6 3-6 3z"/></marker></defs>` + out.join("");
+  svg.innerHTML = `<defs><marker id="head" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1l6 3-6 3z"/></marker>${paints(levels.length)}</defs>` + out.join("");
   if (still) svg.pauseAnimations(); else svg.unpauseAnimations();
+  $("layers").classList.toggle("focus", !!action);
   if (!action) lift(here);
   follow();
 }
@@ -186,6 +225,7 @@ function stack() {
 function lift(i) {
   if (action) return;  // the followed action stays lit
   const near = new Set([i]);
+  $("layers").classList.toggle("focus", i !== undefined);
   for (const g of $("layers").querySelectorAll(".join")) {
     const mine = +g.dataset.a === i || +g.dataset.b === i;
     if (mine) { near.add(+g.dataset.a); near.add(+g.dataset.b); }
