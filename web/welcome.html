@@ -34,34 +34,27 @@ input:focus { border-color: var(--blue); outline: 0; }
 .scene { position: relative; width: min(100%, 92vh); aspect-ratio: 1; }
 .scene img, .scene svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .scene img { mix-blend-mode: lighten; -webkit-mask-image: radial-gradient(closest-side, #000 70%, transparent); mask-image: radial-gradient(closest-side, #000 70%, transparent); }
-#mapping { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 16px; background: rgba(11, 15, 23, .94); text-align: center; padding: 20px; }
-#mapping img { width: 96px; height: 96px; }
-#mapping b { font-size: 18px; }
-#mapping span { color: var(--dim); font: 13px var(--code); overflow-wrap: anywhere; max-width: 560px; }
+/* While it reads: the Blueprint view's three panels light up in turn, inside a thin ring of turning dots. */
+#mapping { position: fixed; inset: 0; z-index: 5; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 20px; text-align: center; background: radial-gradient(circle at 50% 42%, #0f2444, var(--film) 60%); }
+#mapping svg { width: min(62vmin, 440px); aspect-ratio: 1; }
+#mapping b { font-size: 20px; min-height: 30px; }
+#mapping span { color: var(--dim); font-size: 14px; letter-spacing: .04em; overflow-wrap: anywhere; max-width: 560px; }
+.ring circle { fill: none; stroke: rgba(148, 184, 255, .16); stroke-width: 1.2; }
+.ring .orbit circle { fill: rgb(var(--c)); stroke: none; }
+.plate .edge { fill: rgba(var(--c), .18); stroke: rgba(var(--c), .45); stroke-width: 3; }
+.plate .rim { fill: none; stroke: rgb(var(--c)); stroke-width: 6; }
+.plate .light { fill: rgb(var(--c)); opacity: 0; }
+.bar { width: 220px; height: 3px; margin-top: 8px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.bar i { display: block; width: 40%; height: 100%; border-radius: 2px; background: linear-gradient(90deg, #1aa0ff, #deeaf8, #ffaa1c); }
 @media (prefers-reduced-motion: no-preference) {
   .scene { animation: arrive 1.4s ease-out both, float 9s ease-in-out 1.4s infinite alternate; }
-  #mapping img { animation: float 2.4s ease-in-out infinite alternate; }
-  .ask > * { animation: up .7s ease-out both; }
-  .ask > :nth-child(2) { animation-delay: .1s; }
-  .ask > :nth-child(3) { animation-delay: .18s; }
-  .ask > :nth-child(4) { animation-delay: .26s; }
-  .ask > :nth-child(n + 5) { animation-delay: .34s; }
-  .logo .mark { animation: up .9s ease-out both; }
-  .logo .name { animation: wipe 1.1s ease-out .15s both; }
-  .logo .motto { animation: fade 1s ease-out .7s both; }
-  .nodes circle { animation: glimmer 4.8s ease-in-out infinite; }
-  .ends circle { animation: glimmer 6s ease-in-out infinite; }
-  .nodes circle:nth-child(2), .ends circle:nth-child(2) { animation-delay: .9s; }
-  .nodes circle:nth-child(3), .ends circle:nth-child(3) { animation-delay: 1.8s; }
-  .nodes circle:nth-child(4), .ends circle:nth-child(4) { animation-delay: 2.7s; }
-  .nodes circle:nth-child(5) { animation-delay: 3.6s; }
-  .flow path { animation: travel 5.5s linear infinite; }
-  .flow path:nth-child(2) { animation-delay: 1.1s; }
-  .flow path:nth-child(3) { animation-delay: 2.2s; }
-  .flow path:nth-child(4) { animation-delay: 3.3s; }
-  .flow path:nth-child(5) { animation-delay: 4.4s; }
-  .ask button, .ask p a, input { transition: background .25s, border-color .25s, transform .25s; }
-  .ask button:hover, .ask p a:hover { transform: translateY(-1px); }
+  #mapping { animation: fade .45s ease-out both; }
+  .plate { animation: settle 1s cubic-bezier(.16, 1, .3, 1) var(--in) both, rise-and-fall 3.2s ease-in-out 1.4s infinite alternate; }
+  .plate .rim { stroke-dasharray: 1; animation: line 1.3s cubic-bezier(.4, 0, .2, 1) var(--in) both; }
+  .plate .light { animation: lit 2.4s ease-in-out var(--lit) infinite; }
+  .ring { animation: fade 1.2s ease-out .6s both; }
+  .orbit { animation: turn 7s linear infinite; transform-origin: 300px 320px; }
+  .bar i { animation: sweep 1.5s ease-in-out infinite; }
 }
 .scene circle { fill: #fff; opacity: 0; }
 .flow path { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 3 200; stroke-dashoffset: 3; opacity: 0; }
@@ -72,6 +65,12 @@ input:focus { border-color: var(--blue); outline: 0; }
 @keyframes glimmer { 50% { opacity: .28; } }
 @keyframes travel { 0% { stroke-dashoffset: 3; opacity: 0; } 10% { opacity: .55; } 45% { opacity: .55; } 55%, 100% { stroke-dashoffset: -100; opacity: 0; } }
 @keyframes float { from { transform: translateY(-5px); } to { transform: translateY(5px); } }
+@keyframes settle { from { opacity: 0; translate: 0 60px; } }
+@keyframes lit { 0%, 45%, 100% { opacity: 0; } 18% { opacity: .28; } }
+@keyframes rise-and-fall { from { translate: 0 -8px; } to { translate: 0 8px; } }
+@keyframes line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes turn { to { rotate: 360deg; } }
+@keyframes sweep { from { translate: -100% 0; } to { translate: 260% 0; } }
 @media (max-width: 900px) {
   body { grid-template-columns: minmax(0, 1fr); }
   .ask { padding: 32px; margin: 0 auto; }
@@ -100,7 +99,14 @@ input:focus { border-color: var(--blue); outline: 0; }
     <g class="flow"><path pathLength="100" d="M630 480 Q560 520 480 621"/><path pathLength="100" d="M630 480 Q700 520 777 621"/><path pathLength="100" d="M628 645 V835"/><path pathLength="100" d="M605 207 H575 Q531 215 531 260 V370"/><path pathLength="100" d="M248 817 V760 Q250 730 290 715"/></g>
   </svg>
 </div></div>
-<div id="mapping" role="status" hidden><img src="/logo.png" alt=""><b>Mapping your app…</b><span id="what"></span></div>
+<div id="mapping" role="status" hidden>
+  <svg viewBox="0 0 600 600" aria-hidden="true">
+    <g class="ring"><circle cx="300" cy="320" r="215"/>
+      <g class="orbit"><circle cx="300" cy="105" r="7" style="--c:26,160,255"/><circle cx="486" cy="427.5" r="7" style="--c:222,234,248"/><circle cx="114" cy="427.5" r="7" style="--c:255,170,28"/></g></g>
+    <g class="core" transform="translate(300 320) scale(.34) translate(-427 -213)"></g>
+  </svg>
+  <b id="stage"></b><span id="what"></span><div class="bar"><i></i></div>
+</div>
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
@@ -112,12 +118,38 @@ async function ask(path, body) {
   if (!reply.ok) throw new Error(said.error);
   return said;
 }
+// In the middle: the Blueprint view's floors, at the same angle and in the same colours. The bottom one is laid first.
+const ALONG = Math.cos(26 * Math.PI / 180), DOWN = Math.sin(26 * Math.PI / 180);
+const lie = (floor, u, v) => `matrix(${ALONG} ${-DOWN} ${ALONG} ${DOWN} ${(u + v) * ALONG} ${(v - u) * DOWN + floor * 250})`;
+const FLOORS = ["26,160,255", "222,234,248", "255,170,28"];
+document.querySelector("#mapping .core").innerHTML = "<defs>" + FLOORS.map((c, n) => `<linearGradient id="panel${n}" x1="1" y1="0" x2="0" y2="1">` +
+  [[0, .09], [.55, .15], [1, .42]].map(([at, much]) => `<stop offset="${at}" stop-color="rgb(${c})" stop-opacity="${much}"/>`).join("") + `</linearGradient>`).join("") + "</defs>" +
+  [2, 1, 0].map((floor) => {
+    const c = FLOORS[floor], order = 2 - floor, slab = (drop, more) => `<g transform="translate(0 ${drop})"><rect transform="${lie(floor, 0, 0)}" width="560" height="390" rx="40" ${more}/></g>`;
+    return `<g class="plate" style="--c:${c}; --in:${order * .25}s; --lit:${1.4 + order * .35}s">` + slab(9, 'class="edge"') + slab(0, `fill="url(#panel${floor})"`) + slab(0, 'class="light"') + slab(0, 'class="rim" pathLength="1"') + `</g>`;
+  }).join("");
+
+const STAGES = ["Reading the files…", "Finding the functions…", "Following what connects…", "Drawing your map…"];
+let turns = 0;
+function thinking(on) {
+  clearInterval(turns);
+  $("mapping").hidden = !on;
+  if (!on) return;
+  let n = 0;
+  const say = () => { const old = $("stage"), next = old.cloneNode(); next.textContent = STAGES[n++ % STAGES.length]; old.replaceWith(next); };  // a fresh element, so it rises in
+  say();
+  turns = setInterval(say, 1300);
+}
 async function map(source) {
   $("error").textContent = "";
-  $("what").textContent = source;
-  $("mapping").hidden = false;
-  try { location.href = (await ask("/import", { source })).page; }
-  catch (problem) { $("mapping").hidden = true; $("error").textContent = problem.message; }
+  $("what").textContent = source.replace(/\/+$/, "").split("/").pop().replace(/\.git$/, "") || source;  // the app's own name
+  thinking(true);
+  const started = Date.now();
+  try {
+    const { page } = await ask("/import", { source });
+    await new Promise((done) => setTimeout(done, 3600 - (Date.now() - started)));  // long enough to watch it come together
+    location.href = page;
+  } catch (problem) { thinking(false); $("error").textContent = problem.message; }
 }
 $("open").addEventListener("submit", (e) => { e.preventDefault(); map($("source").value.trim()); });
 $("choose").addEventListener("click", async () => {
@@ -125,7 +157,7 @@ $("choose").addEventListener("click", async () => {
   try { const { folder } = await ask("/choose", {}); if (folder) map(folder); }
   catch (problem) { $("error").textContent = problem.message; }
 });
-addEventListener("pageshow", () => { $("mapping").hidden = true; });  // coming back with the Back button
+addEventListener("pageshow", () => thinking(false));  // coming back with the Back button
 </script>
 </body>
 </html>
