@@ -3,6 +3,7 @@ name = "blueprint"
 version = "0.1.0"
 description = "Explains a project part by part: what every folder, file and function does, and how they connect."
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.12"
 dependencies = []
 

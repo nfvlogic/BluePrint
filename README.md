@@ -137,6 +137,10 @@ uv run pytest
 - Files that usually hold passwords are listed but never read. Copied-in code, such as `node_modules`, stays closed.
 - It's made for a desktop screen.
 
+## License
+
+BluePrint is under the [MIT license](LICENSE).
+
 ## Code from other projects
 
 `web/data.js` contains the source code of [Flask](https://github.com/pallets/flask) and its tutorial app (BSD-3-Clause),
