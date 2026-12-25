@@ -8,6 +8,9 @@ Open `web/index.html` in a desktop browser. There is nothing to install.
 
 - **Open anything.** Go from a folder to a file to a single function. Each one says in plain words what it does,
   and explains the technical terms it uses.
+- **Switch between two views.** *Universe* is the map of circles inside circles. *Blueprint* stacks the app in layers, such
+  as screens, server and data, with the connections between them. There you can also
+  **follow an action**: pick a function and step through it, from the screen that calls it to the data it works with.
 - **See how it works.** A function opens like a film: one bar for each line of code. The lit lines are its steps,
   and each one leads to the part it uses.
 - **Read it line by line.** Keep going into a function and its bars turn into the real code, with a plain sentence above
@@ -70,6 +73,7 @@ Every connection says how sure it is:
 | `blueprint/explain.py` | Puts each part into words, and picks its examples from the tests |
 | `blueprint/page.py` | Writes a page for each app, or `web/data.js` for the four examples (`--output web/data.js`) |
 | `web/app.js` | The map and the panel, in plain JavaScript on one canvas |
+| `web/layers.js` | The Blueprint view: which layer each part stands on, drawn as SVG |
 
 The map packs circles inside circles, and the camera flies along the smoothest path between two of them. It moves a
 little, as if the code were alive, and the movement means something: a small light only travels along a connection that

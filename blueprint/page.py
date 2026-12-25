@@ -176,7 +176,10 @@ def alone(data: str) -> str:
     web = Path(__file__).parent.parent / "web"
     read = lambda name: (web / name).read_text("utf-8")  # noqa: E731
     page = read("index.html").replace('<link rel="stylesheet" href="style.css">', f"<style>\n{read('style.css')}</style>")
-    return page.replace('<script src="data.js"></script>', f"<script>{data}</script>").replace('<script src="app.js"></script>', f"<script>\n{read('app.js')}</script>")
+    page = page.replace('<script src="data.js"></script>', f"<script>{data}</script>")
+    for name in ("layers.js", "app.js"):
+        page = page.replace(f'<script src="{name}"></script>', f"<script>\n{read(name)}</script>")
+    return page
 
 
 def main() -> None:

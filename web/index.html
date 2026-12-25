@@ -12,6 +12,7 @@
 <header>
   <h1>BLUEPRINT</h1>
   <p>Don't read the code. See how it lives.</p>
+  <nav id="views" aria-label="View"><button type="button" data-view="universe" aria-pressed="true">Universe</button><button type="button" data-view="blueprint" aria-pressed="false">Blueprint</button></nav>
   <nav id="projects" aria-label="Project"></nav>
 </header>
 
@@ -24,6 +25,8 @@
 
   <section id="film" aria-label="Map">
     <canvas id="map" role="img" aria-label="Map of the project. The panel describes the same parts and connections in text."></canvas>
+    <svg id="layers" hidden role="group" aria-label="The layers of the project"></svg>
+    <div id="follow" hidden></div>
     <p id="left" class="side"></p>
     <p id="right" class="side"></p>
     <div id="foot">
@@ -38,6 +41,7 @@
 </main>
 
 <script src="data.js"></script>
+<script src="layers.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

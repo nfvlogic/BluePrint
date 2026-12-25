@@ -630,6 +630,7 @@ function veil() {
 }
 
 function draw() {
+  if (flat) return;  // the other view is showing
   ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
   ctx.clearRect(0, 0, W, H);
   live();
@@ -959,6 +960,8 @@ function open(jump, here) {
   $("search").value = "";
   $("story").className = "fresh";
   story(at); guide(); look(at, jump, here);
+  stack();
+  if (flat) $("legend").hidden = false;
 }
 
 document.addEventListener("click", (e) => {
