@@ -182,7 +182,7 @@ def alone(data: str) -> str:
         picture = base64.b64encode((WEB / name).read_bytes()).decode()
         page = page.replace(f'"{name}"', f'"data:image/png;base64,{picture}"')
     page = page.replace('<script src="data.js"></script>', f"<script>{data}</script>")
-    for name in ("layers.js", "dive.js", "app.js"):
+    for name in ("layers.js", "dive.js", "learn.js", "app.js"):
         page = page.replace(f'<script src="{name}"></script>', f"<script>\n{read(name)}</script>")
     return page
 

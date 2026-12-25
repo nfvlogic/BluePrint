@@ -938,18 +938,19 @@ const address = (p) => `#${P.name}/${p.id.split("/").map(encodeURIComponent).joi
 const go = (p) => { if (location.hash === address(p)) arrive(); else location.hash = address(p); };
 
 function guide() {
-  const stops = P.tour;
-  $("tour").innerHTML = free ? `<p><small>Explore freely</small>Drag to move, scroll to go in or out, and click anything to open it. Go all the way into a function to read it line by line.</p>` +
-      `<div><button type="button" data-stop="${Math.max(stop, 0)}">${stop >= 0 ? "Back to the tour" : "Take the tour"}</button></div>`
+  const stops = P.tour, learning = lessonBar(), count = lessons().length;
+  const learn = count ? `<button type="button" class="main" data-lesson="${Math.max(lesson, 0)}">${lesson >= 0 ? "Back to the lesson" : "Learn this app"}</button>` : "";
+  $("tour").innerHTML = learning || (free ? `<p><small>Explore freely</small>Drag to move, scroll to go in or out, and click anything to open it. Go all the way into a function to read it line by line.</p>` +
+      `<div>${learn}<button type="button" data-stop="${Math.max(stop, 0)}">${stop >= 0 ? "Back to the tour" : "Take the tour"}</button></div>`
     : `<p><small>Stop ${stop + 1} of ${stops.length}</small>${esc(stops[stop][1])}</p><div>${stop ? `<button type="button" data-stop="${stop - 1}">Back</button>` : ""}` +
-      `<button type="button" class="main" data-stop="${stop + 1 < stops.length ? stop + 1 : -1}">${stop + 1 < stops.length ? "Next" : "End the tour"}</button></div>`;
+      `<button type="button" class="main" data-stop="${stop + 1 < stops.length ? stop + 1 : -1}">${stop + 1 < stops.length ? "Next" : "End the tour"}</button></div>`);
 }
 
 function arrive(jump) {
   let [name, ...rest] = location.hash.slice(1).split("/");
   try { rest = decodeURIComponent(rest.join("/")); name = decodeURIComponent(name); } catch { rest = ""; }
   const data = DATA.find((d) => d.name === name) || DATA[0], fresh = P?.name !== data.name;
-  if (fresh) { P = data.read ||= read(data); stop = -1; }
+  if (fresh) { P = data.read ||= read(data); stop = -1; lesson = -1; }
   at = P.ids.get(rest) || P.root;
   focus = glide = zoom = null;
   open(jump === true || fresh);
@@ -962,7 +963,8 @@ function open(jump, here) {
   document.querySelectorAll("#projects button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.project === P.name));
   $("search").value = "";
   $("story").className = "fresh";
-  story(at); guide(); look(at, jump, here);
+  if (lesson >= 0 && lessons()[lesson].part === at) teach(); else story(at);
+  guide(); look(at, jump, here);
   stack();
 }
 
@@ -980,6 +982,7 @@ document.addEventListener("click", (e) => {
   if (button.dataset.zoom) closer(+button.dataset.zoom);
   if (button.dataset.project) location.hash = `#${encodeURIComponent(button.dataset.project)}/`;
   if (button.dataset.stop) {
+    lesson = -1;
     stop = +button.dataset.stop;
     go(P.parts[stop < 0 ? 0 : P.tour[stop][0]]);
   }

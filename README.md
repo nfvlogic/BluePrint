@@ -86,6 +86,7 @@ Every connection says how sure it is:
 | `blueprint/page.py` | Writes a page for each app, or `web/data.js` for the four examples (`--output web/data.js`) |
 | `blueprint/serve.py` | The welcome screen's small server: imports a folder or a repository, on this computer only |
 | `web/app.js` | The map and the panel, in plain JavaScript on one canvas |
+| `web/learn.js` | "Learn this app": the five-stop path through a Flask app |
 | `web/layers.js` | The Blueprint view: which layer each part stands on, drawn as SVG |
 | `web/dive.js` | Zooming and dragging in the Blueprint view, and opening a layer into its files and functions |
 
