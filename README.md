@@ -15,6 +15,13 @@ browser. There is nothing to install.
 
 ![The welcome screen: paste a repository link or choose a folder](web/screens/welcome.png)
 
+## What it does: the app in everyday words
+
+**What it does** lists what people can do in a web app, such as create an account, sign in or delete a post. Open one
+to follow it step by step, then go to the code. **One-page summary** puts the whole app on one sheet to print or save as
+a PDF. Features are recognised where the code answers a web address, so a library or a command-line tool shows none, and
+unusual code can be missed or named oddly.
+
 ## Universe: every part, down to the line
 
 ![The Universe view on a login function: what it takes, gives back, changes and uses](web/screens/universe.png)
@@ -108,6 +115,7 @@ Every connection says how sure it is:
 | `blueprint/page.py` | Writes a page for each app, or `web/data.js` for the four examples (`--output web/data.js`) |
 | `blueprint/serve.py` | The welcome screen's small server: imports a folder or a repository, on this computer only |
 | `web/app.js` | The map and the panel, in plain JavaScript on one canvas |
+| `web/overview.js` | "What it does": the features in everyday words, and the one-page summary |
 | `web/learn.js` | "Learn this app": the five-stop path through a Flask app |
 | `web/layers.js` | The Blueprint view: which layer each part stands on, drawn as SVG |
 | `web/dive.js` | Zooming and dragging in the Blueprint view, and opening a layer into its files and functions |

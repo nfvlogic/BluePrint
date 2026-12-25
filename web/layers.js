@@ -258,6 +258,8 @@ function showView(name) {
   $("film").classList.toggle("flat", flat);
   $("layers").toggleAttribute("hidden", !flat);
   $("follow").hidden = !flat;
+  $("overview").hidden = name !== "overview";
+  overview();
   if (flat) { $("layers").project = null; opened = null; cam = null; }
   document.querySelectorAll("#views button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.view === name));
   $("hint").hidden = true;
