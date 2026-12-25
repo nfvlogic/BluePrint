@@ -6,7 +6,37 @@
 **Understand any app, even if you don't code.** BluePrint reads an app's code and turns it into a map you can walk
 through, with plain words beside every part. There is no AI in it, and none of the app's code is run.
 
-![The Blueprint view: the Flaskr example in three layers, Screens, Server and Data](web/screens/blueprint.png)
+## Universe: your whole app as one map
+
+Every folder is a circle, with its files and functions inside it, and lines show what uses what. This is the first
+screen you see.
+
+![The whole Flask project as circles inside circles, with lines out to the packages it relies on](web/screens/universe-whole.png)
+
+**Click any circle to fly into it.** Here is the folder that holds Flask itself: what uses it is on the left, what it
+uses is on the right.
+
+![Inside the src/flask folder: its files, with what uses them and what they use](web/screens/universe-folder.png)
+
+**Keep going.** A large file opens into every function it holds.
+
+![Inside app.py: the Flask class and all of its functions](web/screens/universe-file.png)
+
+**Follow the connections.** One file of a blog app, and every page, table and package it touches.
+
+![Inside blog.py: its functions, joined to pages, tables and other files](web/screens/universe-links.png)
+
+**All the way down to one function.** What it takes, gives back and changes, in plain words, and its lines joined to
+what they use.
+
+![Inside the login function: its lines as bars, numbered connections, and what it takes and gives back](web/screens/universe.png)
+
+- **Open anything.** Go from a folder to a file to a single function. Each says in plain words what it does, and
+  explains the technical terms it uses.
+- **Read it line by line.** Go into a function and you get the real code, with a plain sentence above most lines:
+  "If `username` is empty or not set", "Saves the changes in the database".
+- **Follow the connections.** What uses a part is on the left, what it uses is on the right.
+- **Take the tour.** A few stops that show where the real work happens.
 
 ## Try it
 
@@ -44,18 +74,9 @@ of code it was read from. **One-page summary** puts the whole app on one sheet t
 
 ![The Sign in story: step 3, checking the password, with its line of code](web/screens/story.png)
 
-## Then go deeper, down to the line
-
-![The Universe view on a login function: what it takes, gives back, changes and uses](web/screens/universe.png)
-
-- **Open anything.** Go from a folder to a file to a single function. Each says in plain words what it does, and
-  explains the technical terms it uses.
-- **Read it line by line.** Go into a function and you get the real code, with a plain sentence above most lines:
-  "If `username` is empty or not set", "Saves the changes in the database".
-- **Follow the connections.** What uses a part is on the left, what it uses is on the right.
-- **Take the tour.** A few stops that show where the real work happens.
-
 ## See the app in layers
+
+![The Blueprint view: the Flaskr example in three layers, Screens, Server and Data](web/screens/blueprint.png)
 
 ![An open layer: every file of the server, each with its functions](web/screens/layer.png)
 
