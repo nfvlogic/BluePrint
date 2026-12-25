@@ -3,7 +3,7 @@
   <img src="web/logo-light.png" alt="BluePrint. Understand software. Beyond the code.">
 </picture>
 
-**Understand any app, even if you don't code.** BluePrint reads an app's code and draws it as a map you can fly
+**See how any app works.** BluePrint reads an app's code and draws it as a map you can fly
 through, with plain words beside every part. There is no AI in it, and none of the app's code is run.
 
 `flask` `python` `javascript` `code-visualization` `developer-tools` `learning`
