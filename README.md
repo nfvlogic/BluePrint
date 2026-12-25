@@ -38,7 +38,7 @@
 <p align="center">
 <img src="web/trailer.gif" alt="BluePrint trailer: the whole app as one map, flying into folders and files, the layers opening, and a sign-in feature played step by step" width="960">
 <br>
-<a href="web/trailer.mp4?raw=true"><b>▶ Watch the trailer with sound</b></a>
+<a href="web/trailer.mp4?raw=true"><b>⬇ Download the trailer with sound (MP4, 8 MB)</b></a>
 </p>
 
 ---
