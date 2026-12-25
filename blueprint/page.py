@@ -20,7 +20,7 @@ from .project import COPIED, Project, is_side, is_test, load
 SOURCES = [AUTHORS, NAME, LINKS, CUSTOM, NONE]
 WEB = Path(__file__).parent.parent / "web"
 PAGES = WEB.parent / "pages"  # one page for each app that was mapped
-_LINES = 100  # how much of a page of text to show; code is always shown whole
+_LINES = 100  # how much of a page of text to show; code and web pages are always shown whole
 
 
 class Page:
@@ -89,7 +89,7 @@ class Page:
     def shown(self, path: str) -> str:
         """The text the page can open. Code is whole, long pages of text are cut."""
         text = self.project.texts[path]
-        if path in self.project.code or path.endswith(".sql") or re.match(r"licen[cs]e|copying|notice", basename(path), re.I):
+        if path in self.project.code or path.endswith((".sql", ".html", ".htm")) or re.match(r"licen[cs]e|copying|notice", basename(path), re.I):
             return text.rstrip("\n")
         return "\n".join(line[:300] for line in text.rstrip("\n").split("\n")[:_LINES])
 

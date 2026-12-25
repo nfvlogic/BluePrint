@@ -274,6 +274,10 @@ summary:hover { color: var(--ink); }
 .feature ol { margin: 0 0 12px; padding-left: 20px; line-height: 1.6; }
 .feature > small { display: block; margin-top: 10px; font-size: 12px; }
 .behind { margin-top: 14px; }
+.clicks { list-style: none; padding: 0; margin: 0 0 8px; }
+.clicks li { margin-bottom: 6px; }
+.clicks b { margin-right: 8px; }
+.clicks span { color: var(--dim); }
 .places, .kept, .can { list-style: none; padding: 0; margin: 0; }
 .places { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
 .places li { border: 1px solid var(--line); border-top: 3px solid var(--blue); border-radius: 10px; padding: 12px; background: var(--panel); }
@@ -292,5 +296,11 @@ summary:hover { color: var(--ink); }
   main, #film { display: block !important; overflow: visible !important; background: #fff !important; }
   #overview { position: static; overflow: visible; padding: 0; background: #fff; color: #111; font-size: 12px; }
   #overview * { color: #111 !important; background: none !important; }
-  #overview h3 { margin: 16px 0 6px; }
+  #overview h2 { font-size: 20px; }
+  #overview .what { font-size: 13px; }
+  #overview h3 { margin: 12px 0 5px; }
+  #overview h4 { margin: 6px 0 2px; }
+  .places li { padding: 6px 10px; }
+  .kept li, .clicks li, .can li { margin: 0 !important; line-height: 1.45; }
+  .sheet .foot { margin-top: 10px; }
 }

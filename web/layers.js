@@ -48,6 +48,11 @@ function floors(project) {
       { name: "Server", says: "the code that answers", icon: "code", cards: files.filter((p) => !isScreen(p) && isCodeFile(p)) },
       { name: "Data", says: "what is kept", icon: "data", cards: tables.length ? tables : files.filter((p) => /\.sql$/i.test(p.name)) },
     ];
+    // Scripts that a page loads run in the browser. With no tables and no addresses, there is no server to speak of.
+    const pages = files.filter((p) => /\.html?$/i.test(p.name)).map((p) => project.text[p.i] || "").join("\n");
+    const loaded = levels[1].cards.filter((p) => pages.includes(`${p.name}"`) || pages.includes(`${p.name}'`)).length;
+    if (!tables.length && loaded && levels[1].cards.filter((p) => /\.[mc]?[jt]sx?$/i.test(p.name)).length > levels[1].cards.length * .9 && !project.parts.some((p) => p.kind === "route" && own(p)))
+      Object.assign(levels[1], { name: "Logic", says: "the code that runs in the browser" });
   } else {  // no screens or tables to tell floors apart: go by who leans on whom
     const linked = files.filter((p) => isCodeFile(p) && (count(p, "a") || count(p, "b")));
     const leaned = (p) => count(p, "b") / (count(p, "a") + count(p, "b"));

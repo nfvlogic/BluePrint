@@ -13,6 +13,7 @@ from .phrases import condition, joined, kind, mask, quoted, split, whole
 _ALL = {k: v for k, v in RESULTS.items() if k not in (".format", ".encode", ".decode", ".index", ".count/1", ".read/0", ".get/2", "open", "input", "type/1")} | RESULTS_JS
 _GOES_ON = re.compile(r"(?:=>|[=+\-*/%&|?:,.<(\[]|\b(?:return|typeof|new|in|of|await))$")
 _NAME = r"[A-Za-z_$][\w$]*"
+_TOO_LONG = 800  # characters
 _FUNCTION = re.compile(rf"(?:async\s+)?(?:func(?:tion\b\s*\*?\s*(?:{_NAME})?)?\s*(\()|(\()(?=[^()]*(?:\([^()]*\)[^()]*)*\)\s*(?::[^=\n]+)?=>)|({_NAME})\s*=>)")
 
 
@@ -89,6 +90,9 @@ class BraceLines:
 
     def noun(self, text: str) -> str:
         """What a value is. Nothing when it has to be run to know."""
+        if len(text) > _TOO_LONG:  # a whole table of game levels, say: no few words would tell it, and reading it is slow
+            start = re.sub(r"^\s*(?:await\s+)?", "", text[:40])[:1]
+            return {"[": "a list of values", "{": "an object with named values"}.get(start, "")
         text = re.sub(r"\s+", " ", text).strip().rstrip(";")
         text = re.sub(r"^await\s+", "", text)
         while whole(text) and text[0] == "(":

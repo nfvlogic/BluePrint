@@ -103,10 +103,48 @@ function features() {
   return (P.features = [...found.values()].sort((x, y) => KINDS.indexOf(x.kind) - KINDS.indexOf(y.kind)));
 }
 
+// An app that runs wholly in the browser answers no web addresses. What people can do there is what they can click, and
+// what it is made of is what its authors wrote at the top of each file.
+
+const own_ = (p) => !p.test && !p.aside && !p.path.startsWith("outside:");
+
+/** The buttons and links written into the app's pages, each with what the page says about it. */
+function clicks() {
+  if (P.clicks) return P.clicks;
+  const found = new Map();
+  for (const page of P.parts.filter((p) => p.kind === "file" && /\.html?$/i.test(p.name) && own_(p))) {
+    for (const m of (P.text[page.i] || "").matchAll(/<(button|a)\b((?:"[^"]*"|'[^']*'|[^>"'])*)>([\s\S]{0,400}?)<\/\1>/gi)) {
+      const attribute = (name) => m[2].match(new RegExp(`\\s${name}\\s*=\\s*"([^"]*)"`, "i"))?.[1];
+      const inside = m[3].replace(/<svg[\s\S]*?<\/svg>|<[^>]*>/g, " ");
+      const said = (attribute("title") || inside.trim() || attribute("aria-label") || "").replace(/&amp;/g, "&").replace(/&(\w+|#\d+);/g, " ").replace(/\s+/g, " ").trim();
+      if (!/[a-z]{2}/i.test(said) || /\{[{%]|\$\{/.test(said) || said.length > 160 || /^(close|zoom|fit|back|next|previous|ok|cancel|done|skip)\b/i.test(said)) continue;  // not a thing you set out to do
+      const [, name, more = ""] = said.match(/^([^:]{1,40}):\s+(.*)$/) || [null, said];
+      if (!found.has(name.toLowerCase())) found.set(name.toLowerCase(), { name, more, page });
+    }
+  }
+  return (P.clicks = [...found.values()]);
+}
+
+/** The folders of code, each with the files whose authors say what they are for. */
+function mainParts() {
+  if (P.mainParts) return P.mainParts;
+  const found = new Map();
+  for (const p of P.parts) {
+    if (p.kind !== "file" || !own_(p) || /(^|\/)(archive|old|tools|scripts)\//i.test(p.path) || p.from !== "authors" || !/\.(py|[mc]?[jt]sx?|go|rs|java|kt|cs|c|cpp|rb|php|swift)$/i.test(p.name)) continue;
+    const says = first(p.says.replace(/^[^:\n]{0,80}?\b[\w/-]+\.\w+\s*:\s*/, ""));
+    const folder = P.parts[p.parent];
+    const short = says.split(/ [-•] /)[0];  // a list that follows belongs to the file, not to this line
+    (found.get(folder.i) || found.set(folder.i, { folder, files: [] }).get(folder.i)).files.push({ p,
+      says: short[0].toUpperCase() + (short.length > 110 ? `${short.slice(1, 110).replace(/\s+\S*$/, "")}…` : short.slice(1)) });
+  }
+  return (P.mainParts = [...found.values()].sort((a, b) => b.files.length - a.files.length).slice(0, 8));
+}
+
 /** The app's parts as an everyday place, and what it keeps. */
 function picture() {
   const levels = (P.floors ||= floors(P)).levels;
-  const like = { Screens: ["The front counter", "what you see and click"], Server: ["The kitchen", "where the work is done"], Data: ["The pantry", "where things are kept"] };
+  const like = { Screens: ["The front counter", "what you see and click"], Server: ["The kitchen", "where the work is done"], Data: ["The pantry", "where things are kept"],
+    Logic: ["The kitchen", "where the work is done, right in your browser"] };
   const parts = levels.filter((l) => like[l.name]).map((l) => ({ level: l, name: like[l.name][0], says: like[l.name][1] }));
   const kept = P.parts.filter((p) => p.kind === "table" && !p.test && !p.aside).map((p) => ({ p, holds: [...p.says.matchAll(/`([^`]+)`/g)].map((m) => m[1]) }));
   const uses = (P.parts.find((p) => p.kind === "outside")?.kids || []).filter((p) => !p.test).slice(0, 6);
@@ -124,13 +162,21 @@ function overview() {
     : `<button type="button" data-summary="1">One-page summary</button>`}</div>` +
     `<h2>${esc(P.root.name)}</h2><p class="what">${P.root.says ? rich(P.root.says) : "This project doesn't say what it is for."}</p>`;
   const place = parts.length ? `<h3>How it's put together</h3><ul class="places">${parts.map((n) => `<li><b>${n.name}</b><span>${n.says}</span><small>${many(n.level.cards.length, kind(n))}</small></li>`).join("")}</ul>` : "";
-  const memory = kept.length ? `<h3>What it remembers</h3><ul class="kept">${kept.map((k) => `<li><button type="button" data-go="${k.p.i}">${esc(k.p.name)}</button> ${k.holds.length ? esc(listed(k.holds)) : ""}</li>`).join("")}</ul>` : "";
+  const memory = kept.length ? `<h3>What it remembers</h3><ul class="kept">${kept.slice(0, summary ? 8 : kept.length).map((k) => `<li><button type="button" data-go="${k.p.i}">${esc(k.p.name)}</button> ${k.holds.length ? esc(listed(k.holds)) : ""}</li>`).join("")}${summary && kept.length > 8 ? `<li>…and ${kept.length - 8} more</li>` : ""}</ul>` : "";
   const help = uses.length ? `<h3>Ready-made code it relies on</h3><p>${esc(listed(uses.map((u) => u.name)))}</p>` : "";
-  const none = `<p class="none">BluePrint couldn't recognise any features here. It finds them where the code answers a web address, as web apps do. The Universe and Blueprint views still show every part.</p>`;
+  // With no web addresses to go by, show what can be clicked and what the authors say each part is for.
+  const buttons = found.length ? [] : clicks().slice(0, summary ? 16 : 40), made = found.length ? [] : mainParts();
+  const click = buttons.length ? `<ul class="clicks${summary ? " can" : ""}">${buttons.map((c) => `<li><b>${esc(c.name)}</b>${c.more && !summary ? `<span>${esc(c.more)}</span>` : ""}</li>`).join("")}</ul>` : "";
+  const inside = made.length ? `<h3>Its main parts, in the authors' words</h3>${made.slice(0, summary ? 5 : 8).map((g) => {  // the summary has to stay on one sheet
+    const shown = g.files.slice(0, summary ? 2 : 40);
+    return `<h4>${esc(g.folder.path || P.root.name)}</h4><ul class="kept">${shown.map((f) => `<li><button type="button" data-go="${f.p.i}">${esc(f.p.name)}</button> ${rich(f.says)}</li>`).join("")}</ul>`;
+  }).join("")}` : "";
+  const none = click ? `${click}<p>These are the buttons written into its pages. Ones that are made while the app runs aren't listed.</p>`
+    : `<p class="none">BluePrint couldn't recognise any features here. It finds them where the code answers a web address, or from the buttons on its pages.</p>`;
   if (summary) {
-    box.innerHTML = `<article class="sheet">${top}<h3>What you can do</h3>${all.length ? `<ul class="can">${all.map((f) => `<li>${esc(f.title)}${f.by.some((h) => h.guarded) ? " <small>(signed in)</small>" : ""}</li>`).join("")}</ul>` : data.length ? "" : none}` +
+    box.innerHTML = `<article class="sheet">${top}<h3>What you can do</h3>${all.length ? `<ul class="can">${all.slice(0, 22).map((f) => `<li>${esc(f.title)}${f.by.some((h) => h.guarded) ? " <small>(signed in)</small>" : ""}</li>`).join("")}${all.length > 22 ? `<li>…and ${all.length - 22} more</li>` : ""}</ul>` : data.length ? "" : none}` +
       (data.length ? `<p>Behind the scenes, it also answers ${many(data.length, "request")} for information.</p>` : "") +
-      `${place}${memory}${help}<p class="foot">Made with BluePrint from the code itself. It may miss things the code doesn't show plainly.</p></article>`;
+      `${place}${inside}${memory}${help}<p class="foot">Made with BluePrint from the code itself. It may miss things the code doesn't show plainly.</p></article>`;
     return;
   }
   const card = (f) => `<details class="feature"><summary><b>${esc(f.title)}</b>${f.by.some((h) => h.guarded) ? "<em>signed in</em>" : ""}</summary>` +
@@ -138,7 +184,7 @@ function overview() {
     `<small>Recognised ${f.sure}.</small></details>`;
   const behind = data.length ? `<details class="behind"><summary>Behind the scenes: ${many(data.length, "request")} for information, made by the screens or other programs</summary>${data.map(card).join("")}</details>` : "";
   box.innerHTML = `<article>${top}<h3>What you can do</h3>${all.length ? `<p>Open one to follow what happens.</p>${main.map(card).join("")}` +
-    (pages.length ? `<h4>Pages you can visit</h4>${pages.map(card).join("")}` : "") : data.length ? "" : none}${behind}${place}${memory}${help}</article>`;
+    (pages.length ? `<h4>Pages you can visit</h4>${pages.map(card).join("")}` : "") : data.length ? "" : none}${behind}${place}${inside}${memory}${help}</article>`;
   box.scrollTop = 0;
 }
 

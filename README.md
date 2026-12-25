@@ -19,8 +19,9 @@ browser. There is nothing to install.
 
 **What it does** lists what people can do in a web app, such as create an account, sign in or delete a post. Open one
 to follow it step by step, then go to the code. **One-page summary** puts the whole app on one sheet to print or save as
-a PDF. Features are recognised where the code answers a web address, so a library or a command-line tool shows none, and
-unusual code can be missed or named oddly.
+a PDF. Features are recognised where the code answers a web address. An app that runs wholly in the browser, such as a game,
+shows the buttons on its pages and what its authors say each part is for. A library shows neither, and unusual code can
+be missed or named oddly.
 
 ## Universe: every part, down to the line
 

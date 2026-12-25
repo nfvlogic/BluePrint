@@ -12,12 +12,14 @@ from .known import MEANS, TYPES
 
 _LONGEST = 64  # quoting a longer piece of code inside a sentence helps nobody
 _NOTHING = {"None", "nil", "null", "undefined", "NULL", "nullptr", "void 0"}
+# Written so that each character is looked at once: large JavaScript files made the shorter pattern take minutes.
+_QUOTED = re.compile(r""""[^"\\]*(?:\\.[^"\\]*)*"|'[^'\\]*(?:\\.[^'\\]*)*'|`[^`\\]*(?:\\.[^`\\]*)*`""", re.S)
 _WRAPPERS = set("Annotated ClassVar Final Required NotRequired ReadOnly Box Rc Arc Ref Awaitable Promise Future Task ValueTask Readonly Partial Required NonNullable".split())
 
 
 def mask(text: str) -> str:
     """Blank out quoted text, so its brackets and words don't count. Positions stay the same."""
-    return re.sub(r"""(["'`])(?:\\.|(?!\1).)*\1""", lambda m: '"' + "_" * (len(m[0]) - 2) + '"', text, flags=re.S)
+    return _QUOTED.sub(lambda m: '"' + "_" * (len(m[0]) - 2) + '"', text)
 
 
 def quoted(code: str) -> str:
