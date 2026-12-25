@@ -1,12 +1,41 @@
+<p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="web/logo-dark.png">
-  <img src="web/logo-light.png" alt="BluePrint. Understand software. Beyond the code.">
+  <img src="web/logo-light.png" alt="BluePrint. Understand software. Beyond the code." width="620">
 </picture>
+</p>
 
-**See how any app works.** BluePrint reads an app's code and draws it as a map you can fly
-through, with plain words beside every part. There is no AI in it, and none of the app's code is run.
+<h3 align="center">See how any app works.</h3>
 
-`flask` `python` `javascript` `code-visualization` `developer-tools` `learning`
+<p align="center">BluePrint reads an app's code and draws it as a map you can fly through,<br>with plain words beside every part. No AI, and none of the app's code is run.</p>
+
+<p align="center">
+<img src="web/badges/python.svg" alt="python 3.12+">
+<img src="web/badges/dependencies.svg" alt="no dependencies">
+<img src="web/badges/ai.svg" alt="no AI">
+<img src="web/badges/tested.svg" alt="tested on macOS">
+<img src="web/badges/license.svg" alt="MIT license">
+<a href="https://github.com/nfvlogic/BluePrint/actions/workflows/tests.yml"><img src="https://github.com/nfvlogic/BluePrint/actions/workflows/tests.yml/badge.svg" alt="tests" height="22"></a>
+</p>
+
+<p align="center">
+<img src="web/badges/tag-flask.svg" alt="flask">
+<img src="web/badges/tag-python.svg" alt="python">
+<img src="web/badges/tag-javascript.svg" alt="javascript">
+<img src="web/badges/tag-code-visualization.svg" alt="code-visualization">
+<img src="web/badges/tag-developer-tools.svg" alt="developer-tools">
+<img src="web/badges/tag-learning.svg" alt="learning">
+</p>
+
+<p align="center">
+<a href="#1-open-an-app"><b>Get started</b></a> ·
+<a href="#2-explore-the-map"><b>The map</b></a> ·
+<a href="#3-see-it-in-layers"><b>Layers</b></a> ·
+<a href="#4-see-what-people-can-do"><b>Features</b></a> ·
+<a href="#what-it-works-with"><b>What it works with</b></a>
+</p>
+
+---
 
 ## How it works
 
