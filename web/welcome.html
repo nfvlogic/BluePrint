@@ -129,7 +129,7 @@ document.querySelector("#mapping .core").innerHTML = "<defs>" + FLOORS.map((c, n
     return `<g class="plate" style="--c:${c}; --in:${order * .25}s; --lit:${1.4 + order * .35}s">` + slab(9, 'class="edge"') + slab(0, `fill="url(#panel${floor})"`) + slab(0, 'class="light"') + slab(0, 'class="rim" pathLength="1"') + `</g>`;
   }).join("");
 
-const STAGES = ["Reading the files…", "Finding the functions…", "Following what connects…", "Checking for security risks…", "Drawing your map…"];
+const STAGES = ["Reading the files…", "Finding the functions…", "Following what connects…", "Drawing your map…"];
 let turns = 0;
 function thinking(on) {
   clearInterval(turns);

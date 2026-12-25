@@ -18,11 +18,13 @@ import sys
 import tempfile
 import threading
 import webbrowser
+from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import quote, unquote
 
 from .page import PAGES, WEB, alone, write
+from .project import SECRET, git, listing
 
 PORT = 8421
 _REPOSITORY = re.compile(r"^(?:https://)?((?:github\.com|gitlab\.com|bitbucket\.org|codeberg\.org)/[\w.~/-]+?|[\w.-]+\.\w+/[\w.~/-]+?\.git)/?$")
@@ -63,6 +65,42 @@ def chosen() -> str:
     return "" if done.returncode else done.stdout.strip()
 
 
+def fingerprint(root: Path) -> str:
+    """Changes when anything a map is made from changes: the app's files, where git stands, or BluePrint itself."""
+    mark = hashlib.sha256()
+    for part in (git(root, "rev-parse", "HEAD"), git(root, "remote", "-v"), git(root, "branch", "-r", "--contains", "HEAD"), root.name):
+        mark.update(part.encode() + b"\0")
+    own = sorted(Path(__file__).parent.glob("*.py"))
+    for name, path in [(f.name, f) for f in own] + [(f, root / f) for f in listing(root)]:
+        if SECRET.search(name):
+            data = b""
+        else:
+            try:
+                data = path.read_bytes() if path.is_file() and path.stat().st_size < 4_000_000 else str(path.lstat().st_size).encode()
+            except OSError:
+                data = b""
+        mark.update(f"{name}\0{len(data)}\0".encode() + data)
+    return mark.hexdigest()
+
+
+def remembered(stamp: str) -> str:
+    """The page already made from exactly these files, if it is still there."""
+    try:
+        name = json.loads((PAGES / ".made.json").read_text("utf-8")).get(stamp, "")
+    except (OSError, ValueError, AttributeError):
+        return ""
+    return name if name and Path(name).name == name and (PAGES / name).is_file() else ""
+
+
+def remember(stamp: str, name: str) -> None:
+    try:
+        made = json.loads((PAGES / ".made.json").read_text("utf-8"))
+    except (OSError, ValueError):
+        made = {}
+    made = {k: v for k, v in made.items() if v != name} if isinstance(made, dict) else {}  # one memory for each page
+    (PAGES / ".made.json").write_text(json.dumps(made | {stamp: name}), "utf-8")
+
+
 def mapped(source: str) -> str:
     """Map a folder or a repository, and say where its page is."""
     with tempfile.TemporaryDirectory() as room:
@@ -74,11 +112,22 @@ def mapped(source: str) -> str:
                 raise ValueError("That is not a folder or a repository link.")
             if root.resolve() in (Path.home().resolve(), Path(root.resolve().anchor)):
                 raise ValueError("That folder holds everything on your computer. Pick the folder of one app.")
-        page, _ = write([root])
-    return "/pages/" + quote(page.name)
+        stamp = fingerprint(root.resolve())
+        if not (name := remembered(stamp)):  # nothing has changed since last time: there is nothing to read again
+            name = write([root])[0].name
+            remember(stamp, name)
+        (PAGES / name).touch()  # first among the recent ones
+    return "/pages/" + quote(name)
 
 
 def current(page: Path) -> str:
+    """The same as `shown`, kept in memory until the map or the app's own screens change."""
+    changed = max(f.stat().st_mtime_ns for f in WEB.iterdir())
+    return shown(page, page.stat().st_mtime_ns, changed)
+
+
+@lru_cache(maxsize=4)
+def shown(page: Path, made: int, changed: int) -> str:
     """A saved map, shown with the app as it is today, however long ago it was made."""
     text = page.read_text("utf-8")
     data = re.search(r"<script>(window\.BLUEPRINT=.*?;\n)</script>", text, re.S)

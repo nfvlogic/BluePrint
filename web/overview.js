@@ -32,11 +32,12 @@ function handlers() {
     const touched = new Map();
     for (const q of [p, ...helpers]) for (const [, words] of P.facts[q.i] || []) {
       const m = words.match(/^(Reads|Adds to|Changes|Removes from|Deletes from) the `([^`]+)` table/i);
-      if (m) touched.set(`${m[1].toLowerCase().split(" ")[0]} ${m[2]}`, [m[1].toLowerCase().split(" ")[0], m[2]]);
+      const verb = m?.[1].toLowerCase().split(" ")[0], key = m && `${verb} ${m[2]}`;
+      if (m && !touched.has(key)) touched.set(key, [verb, m[2], q]);  // and which function does it
     }
     const fields = facts.flatMap(([, words]) => (/from (the form|the JSON|the files)/i.test(words) ? [...words.matchAll(/`([^`]+)`/g)].map((m) => m[1]) : []));
     const posts = named ? named[1] !== "GET" : visit[1].toLowerCase() === "something sent" || /form sent/i.test(visit[3]);
-    found.push({ p, facts, head, body, fields, posts, touched: [...touched.values()], address: named ? named[2] : visit[2], verb: named ? named[1] : "",
+    found.push({ p, facts, head, body, top, fields, posts, touched: [...touched.values()], address: named ? named[2] : visit[2], verb: named ? named[1] : "",
       name: named ? named[2].split("/").filter((s) => s && !/^[:<{]/.test(s)).join(" ") : p.name,
       guarded: /@[\w.]*(login_required|requires_auth|require_login|jwt_required)\b/.test(head) || /logged in/i.test(visit?.[3] || "") });
   }
@@ -65,33 +66,77 @@ function feature(h) {
   if (/request\.files|multer|upload/i.test(`${h.body} ${h.name}`)) return did("upload", "Upload a file", false);
   if (/search/i.test(said)) return did("search", "Search", false);
   if (h.posts) return did("send", `Send the “${about(/^$/) || "home"}” form`, false);
-  if (table("reads")) return did("see", h.name === "index" || h.address === "/" ? `See the ${lot(one(table("reads"))).replace(/_/g, " ")}` : `Look at ${lot(one(table("reads"))).replace(/_/g, " ")} (${about(/^$/) || "home"})`, true);
+  if (table("reads")) {
+    const things = lot(one(table("reads"))).replace(/_/g, " ");
+    if (h.name === "index" || h.address === "/") return did("see", `See the ${things}`, true);
+    // What is in brackets tells one screen from another, so it is left out when it only says the same thing again.
+    const known = new Set(things.split(" ").map(one)), more = about(/^$/).split(" ").filter((w) => w && !/^(list|get|all|view|show|page|index)$/.test(w));
+    return did("see", `Look at ${things}${more.every((w) => known.has(one(w)) || known.has(one(lot(w)))) ? "" : ` (${more.join(" ")})`}`, true);
+  }
   if (h.address === "/") return did("page", "Open the home page", false);
   if (/render_template|res\.render|send_file|send_from_directory/.test(h.body)) return did("page", `Open the “${words}” page`, false);
   return named("data");  // no screen of its own: something the screens or other programs ask for
 }
 
-/** What happens, from the person's click to what they see. Each step is [where it happens, its picture, the words]. */
+/**
+ * What happens, from the person's click to what they see. Each step says where it happens, with its picture, a headline,
+ * what that means in everyday words, and the line of code it was read from where there is one.
+ */
 function journey(h) {
+  if (h.steps) return h.steps;
   const steps = [], source = `${h.head}\n${h.body}`, has = (pattern) => h.facts.some(([, words]) => pattern.test(words));
-  const step = (where, icon, words) => steps.push([where, icon, words]);
-  if (h.fields.length) step("you", "pencil", `You fill in ${listed(h.fields.map((f) => `\`${f}\``))} and send it.`);
-  else step("you", "pointer", h.posts ? `You send something to \`${h.address}\`.` : `You open \`${h.address}\`.`);
-  if (h.guarded) step("app", "lock", "The app first checks that you are signed in. If you aren't, you don't get any further.");
-  if (/check_password_hash|checkpw|bcrypt\.compare|verify_password/.test(source)) step("app", "key", "It checks your password against the scrambled copy it kept.");
-  if (/generate_password_hash|hashpw|bcrypt\.hash/.test(source)) step("app", "shuffle", "It scrambles your password before keeping it, so it can't simply be read.");
-  const says = { reads: ["search", (t) => `It looks in the \`${t}\` records.`], adds: ["plus", (t) => `It saves a new record in \`${t}\`.`], changes: ["pencil", (t) => `It updates a record in \`${t}\`.`],
-    removes: ["trash", (t) => `It removes a record from \`${t}\`.`], deletes: ["trash", (t) => `It removes a record from \`${t}\`.`] };
-  for (const [verb, [icon, say]] of Object.entries(says)) for (const [v, table] of h.touched) if (v === verb) step("data", icon, say(table));
-  if (has(/^Sets `[\w.]*session/i)) step("app", "user", "It remembers who you are for your next click.");
-  else if (has(/^Empties `[\w.]*session/i)) step("app", "out", "It forgets who you are.");
-  if (/\bflash\(|\babort\(|\braise\b|status\(4\d\d\)/.test(h.body)) step("app", "warn", "If something is wrong, it stops and says so.");
+  // The line is looked for in the function itself, or in the one it calls to do that part.
+  const step = (where, icon, title, words, mark, part = h.p) => {
+    const top = part === h.p ? h.top : part.line - 1, lines = textOf(part).slice(top, part.end);
+    const at = mark ? lines.findIndex((line) => mark.test(line)) : -1;
+    steps.push({ where, icon, title, words, part: part.i, line: at < 0 ? 0 : top + at + 1, code: at < 0 ? "" : lines[at].trim() });
+  };
+  const address = `\`${h.address}\``, typed = listed(h.fields.map((f) => `\`${f}\``));
+  if (h.fields.length) step("you", "pencil", "You fill in the form", `You type your ${typed} and press send. That travels to the app at ${address}.`, /request\.(form|json|files)|req\.body|PostForm/);
+  else if (h.posts) step("you", "pointer", "You press the button", `Your browser sends a request to ${address}. Think of it as handing the app a note.`, /^@|route\(|\.(post|put|delete|patch)\(/i);
+  else step("you", "pointer", "You open the page", `Your browser asks the app for ${address}, the way you would ask for a page in a book.`, /^@|route\(|\.get\(/i);
+  if (h.guarded) step("app", "lock", "It checks who you are", "Only people who are signed in get past this point. Anyone else is turned away.", /login_required|requires_auth|require_login|jwt_required/);
+  if (/generate_password_hash|hashpw|bcrypt\.hash/.test(source)) step("app", "shuffle", "It scrambles your password", "Only the scrambled version is kept, so your password can't simply be read, even by whoever runs the app.", /generate_password_hash|hashpw|bcrypt\.hash/);
+  const says = {
+    reads: ["search", "SELECT|\\.query|find", (t, x) => [`It looks up the ${lot(x)}`, `It reads from \`${t}\`, one of the lists the app keeps.`]],
+    adds: ["plus", "INSERT|\\.add\\(|create|save", (t, x) => [`It saves a new ${x}`, `A new entry goes into \`${t}\`, so it is still there the next time you come back.`]],
+    changes: ["pencil", "UPDATE|save|update", (t, x) => [`It updates the ${x}`, `The old details in \`${t}\` are replaced with the new ones.`]],
+    removes: ["trash", "DELETE|delete|remove", (t, x) => [`It deletes the ${x}`, `The entry is taken out of \`${t}\`. It won't be there any more.`]],
+  };
+  says.deletes = says.removes;
+  const kept = (reading) => {
+    for (const [verb, [icon, mark, say]] of Object.entries(says).filter(([verb]) => (verb === "reads") === reading)) for (const [v, table, part] of h.touched) {
+      const name = `\\b${table.replace(/\W/g, "")}\\b`;  // the table in a database command, or beside a word for what is done
+      if (v === verb) step("data", icon, ...say(table, one(table).replace(/_/g, " ")), new RegExp(`(FROM|JOIN|INTO|UPDATE)\\s+${name}|(${mark}).*${name}|${name}.*(${mark})`, "i"), part);
+    }
+  };
+  kept(true);
+  if (/check_password_hash|checkpw|bcrypt\.compare|verify_password/.test(source)) step("app", "key", "It checks your password", "The app never kept your actual password. It scrambles what you typed in the same way and compares the two.", /check_password_hash|checkpw|bcrypt\.compare|verify_password/);
+  kept(false);
+  if (has(/^Sets `[\w.]*session/i)) step("app", "user", "It remembers you", "It notes that this browser belongs to you, so you don't have to sign in again on every page.", /session\b.*=/);
+  else if (has(/^Empties `[\w.]*session/i)) step("app", "out", "It forgets you", "It throws away its note of who you are. The next page treats you as a stranger.", /session.*(clear|pop)|logout_user/);
+  const wrong = /\bflash\(|\babort\(|\braise\b|status\(4\d\d\)/;
+  if (wrong.test(h.body)) step("app", "warn", "It catches mistakes", "If something isn't right, it stops and says so instead of carrying on.", wrong);
   const page = h.body.match(/(?:render_template|res\.render)\(\s*["']([^"']+)["']/), sent = /\bredirect\(/.test(h.body);
-  if (page && sent) step("see", "screen", `You're sent on when it works, or shown the \`${page[1]}\` screen.`);
-  else if (page) step("see", "screen", `You're shown the \`${page[1]}\` screen.`);
-  else if (sent) step("see", "screen", "You're sent on to another page.");
-  else if (/jsonify|res\.json|c\.JSON/.test(h.body)) step("see", "screen", "It answers with data, for another program or a script to show.");
-  return steps;
+  if (page) step("see", "screen", "You see the result", `${sent ? "When it works you're sent on. Otherwise it" : "It"} fills in the \`${page[1]}\` screen and sends it to your browser.`, /render_template|res\.render/);
+  else if (sent) step("see", "screen", "You land on the next page", "The app sends your browser on to another page.", /redirect\(/);
+  else if (/jsonify|res\.json|c\.JSON/.test(h.body) || /^\s*(from|import) fastapi\b/m.test(P.text[(h.p.file || h.p).i] || "") && /\breturn\b/.test(h.body)) step("see", "screen", "It answers with data", "No page this time: it sends back plain information for a screen or another program to show.", /jsonify|res\.json|c\.JSON|\breturn\b/);
+  return (h.steps = steps);
+}
+
+/** The whole story in one line, from what happens in the middle of it. */
+function short(h) {
+  let steps = journey(h).filter((s) => (s.where === "app" || s.where === "data") && s.icon !== "warn");
+  // Where something is saved, changed or deleted, that is the point: the looking up on the way there is left out.
+  if (steps.some((s) => ["plus", "pencil", "trash"].includes(s.icon))) steps = steps.filter((s) => s.icon !== "search");
+  const middle = steps.map((s) => s.title.replace(/^It /, ""));
+  if (!middle.length) {  // nothing kept or checked: go by how it ends
+    const end = journey(h).at(-1).title;
+    return end === "It answers with data" ? "Sends back information." : /^You (see|land)/.test(end) ? "Shows you a page." : "Answers your request.";
+  }
+  const [a, b] = middle, start = a.match(/^\w+ (up |out )?(the |a new |your )?/)?.[0];  // "looks up the x and the y", said once
+  const some = !b || a === b ? a : start && b.startsWith(start) ? `${a} and ${b.slice(start.length)}` : `${a}, then ${b}`;
+  return `${some[0].toUpperCase()}${some.slice(1)}.`;
 }
 
 /** The features of the open project, each with the functions behind it. */
@@ -175,25 +220,29 @@ let chosen = null, playedStep = 0, player = 0;  // the feature that is open, the
 
 const stopPlaying = () => { clearInterval(player); player = 0; };
 
-/** One feature, played through one step at a time. */
+/** One feature, played through one step at a time, with the whole story underneath. */
 function stage(f) {
   const by = f.by[Math.min(f.of || 0, f.by.length - 1)], steps = journey(by);
   playedStep = Math.max(0, Math.min(playedStep, steps.length - 1));
-  const [where, picture, words] = steps[playedStep], used = new Set(steps.map((s) => s[0])), road = PLACES_ON_THE_WAY.filter(([key]) => used.has(key));
-  const here = road.findIndex(([key]) => key === where);
+  const now = steps[playedStep], used = new Set(steps.map((s) => s.where)), road = PLACES_ON_THE_WAY.filter(([key]) => used.has(key));
+  const here = road.findIndex(([key]) => key === now.where), more = playedStep + 1 < steps.length;
+  const all = features().filter((g) => g.kind !== "data" || f.kind === "data"), at = all.findIndex((g) => g.title === f.title);
+  const beside = (g, words) => (g ? `<button type="button" data-feature="${esc(g.title)}">${words(esc(g.title))}</button>` : "<span></span>");
   return `<button type="button" class="quiet" data-feature="">‹ All features</button>` +
-    `<div class="title">${icon(iconFor(f))}<h2>${esc(f.title)}</h2></div>` +
+    `<div class="title">${icon(iconFor(f))}<h2>${esc(f.title)}</h2></div><p class="short">${rich(short(by))}</p>` +
     (f.by.length > 1 ? `<div class="ways">${f.by.map((h, n) => `<button type="button" data-way="${n}" aria-pressed="${h === by}">${esc(h.p.name)}</button>`).join("")}</div>` : "") +
     `<div class="road" style="--stops:${road.length}; --here:${here}"><i></i>${road.map(([key, name], n) => `<div class="${n === here ? "on" : ""}">${icon(key === "see" ? "screen" : key)}<span>${name}</span></div>`).join("")}</div>` +
-    `<div class="now" aria-live="polite">${icon(picture)}<p>${rich(words)}</p></div>` +
-    `<div class="steps">${steps.map((one, n) => `<button type="button" data-spot="${n}" aria-label="Step ${n + 1}" class="${n === playedStep ? "on" : n < playedStep ? "done" : ""}">${n + 1}</button>`).join("")}</div>` +
+    `<div class="now${player ? " playing" : ""}" aria-live="polite"><small>Step ${playedStep + 1} of ${steps.length}</small><div>${icon(now.icon)}<h3>${esc(now.title)}</h3><p>${rich(now.words)}</p></div></div>` +
     `<div class="controls"><button type="button" data-spot="${playedStep - 1}"${playedStep ? "" : " disabled"}>Back</button>` +
-    `<button type="button" class="main" data-play>${player ? "Pause" : playedStep + 1 < steps.length ? "Play" : "Play again"}</button>` +
-    `<button type="button" data-spot="${playedStep + 1}"${playedStep + 1 < steps.length ? "" : " disabled"}>Next</button></div>` +
-    `<p class="under"><button type="button" class="quiet" data-go="${by.p.i}">Show the code: ${esc(by.p.name)}</button><small>Recognised ${f.sure}.</small></p>`;
+    `<button type="button" class="main" data-play>${player ? "Pause" : more ? "Play" : "Play again"}</button>` +
+    `<button type="button" data-spot="${playedStep + 1}"${more ? "" : " disabled"}>Next</button></div>` +
+    `<h4>The whole story</h4><ol class="story-line">${steps.map((s, n) => `<li class="${n === playedStep ? "on" : n < playedStep ? "done" : ""}"><button type="button" data-spot="${n}"${n === playedStep ? ' aria-current="step"' : ""}><i>${n + 1}</i>${esc(s.title)}</button>` +
+      (n === playedStep && s.line ? `<button type="button" class="in-code" data-go="${s.part}" data-at="${s.line}"><small>In the code, line ${s.line}</small><code>${esc(s.code.length > 90 ? `${s.code.slice(0, 90)}…` : s.code)}</code></button>` : "") + `</li>`).join("")}</ol>` +
+    `<div class="beside">${beside(all[at - 1], (t) => `‹ ${t}`)}${beside(all[at + 1], (t) => `${t} ›`)}</div>` +
+    `<p class="under"><button type="button" class="quiet" data-go="${by.p.i}">Show all the code: ${esc(by.p.name)}</button><small>Recognised ${f.sure}.</small></p>`;
 }
 
-const tile = (f) => `<button type="button" class="tile" data-feature="${esc(f.title)}">${icon(iconFor(f))}<b>${esc(f.title)}</b><small>${f.by.some((h) => h.guarded) ? "signed in only" : `${journey(f.by[0]).length} steps`}</small></button>`;
+const tile = (f) => `<button type="button" class="tile" data-feature="${esc(f.title)}">${icon(iconFor(f))}<b>${esc(f.title)}</b><small>${rich(short(f.by[0]))}</small>${f.by.some((h) => h.guarded) ? `<em>${icon("lock")}Signed in</em>` : ""}</button>`;
 
 /** The whole view: a tile for each feature, one of them being played, or the same on one page. */
 function overview() {
@@ -246,6 +295,20 @@ function play() {
   overview();
 }
 
+/** Light up one line in the panel's code, opening a folded file first if need be. */
+function showLine(at) {
+  const light = () => {
+    const line = document.querySelector(`#story [data-n="${at}"]`);
+    if (line) { line.classList.add("here"); line.scrollIntoView({ block: "center" }); }
+    return line;
+  };
+  setTimeout(() => {
+    if (light()) return;
+    const folded = document.querySelector("#story details[data-code]");
+    if (folded) { folded.open = true; setTimeout(light, 200); }
+  }, 350);
+}
+
 document.addEventListener("click", (e) => {
   const button = e.target.closest("button");
   if (!button) return;
@@ -256,7 +319,10 @@ document.addEventListener("click", (e) => {
   if (data.spot !== undefined) { stopPlaying(); playedStep = +data.spot; overview(); }
   if (data.play !== undefined) play();
   if (data.print !== undefined) print();
-  if (data.go && button.closest("#overview")) { stopPlaying(); showView("universe"); }  // deeper: from the story to the code
+  if (data.go && button.closest("#overview")) {  // deeper: from the story to the code, to its line where there is one
+    stopPlaying(); showView("universe");
+    if (data.at) showLine(data.at);
+  }
 });
 
 document.addEventListener("keydown", (e) => {

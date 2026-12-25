@@ -15,8 +15,7 @@ from posixpath import basename, dirname
 from .explain import AUTHORS, CUSTOM, LINKS, NAME, NONE, Explainer, count
 from .known import WORDS
 from .model import Symbol, SymbolKind
-from .project import COPIED, Project, git, is_side, is_test, load
-from .security import check, report
+from .project import COPIED, Project, is_side, is_test, load
 
 SOURCES = [AUTHORS, NAME, LINKS, CUSTOM, NONE]
 WEB = Path(__file__).parent.parent / "web"
@@ -171,7 +170,6 @@ class Page:
             "facts": {self.at[s.id]: facts for s in code if (facts := self.explain.facts(s))},
             "examples": {self.at[s.id]: shown for s in code if (shown := [[self.at[who], *rest] for who, *rest in self.explain.examples(s) if who in self.at])},
             "said": self.lines(),
-            "security": report(check(project.files, project.texts, set(git(project.root, "ls-files", "-z", "--cached").split("\0"))), self.at),
             "online": sorted(self.at[p] for p in project.online if p in self.at),
         }
 
@@ -184,7 +182,7 @@ def alone(data: str) -> str:
         picture = base64.b64encode((WEB / name).read_bytes()).decode()
         page = page.replace(f'"{name}"', f'"data:image/png;base64,{picture}"')
     page = page.replace('<script src="data.js"></script>', f"<script>{data}</script>")
-    for name in ("layers.js", "dive.js", "overview.js", "security.js", "learn.js", "app.js"):
+    for name in ("layers.js", "dive.js", "overview.js", "learn.js", "app.js"):
         page = page.replace(f'<script src="{name}"></script>', f"<script>\n{read(name)}</script>")
     return page
 

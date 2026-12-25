@@ -7,6 +7,7 @@ wording is quoted as it is. An empty answer means that a few words can't say it 
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 
 from .known import MEANS, TYPES
 
@@ -17,11 +18,13 @@ _QUOTED = re.compile(r""""[^"\\]*(?:\\.[^"\\]*)*"|'[^'\\]*(?:\\.[^'\\]*)*'|`[^`\
 _WRAPPERS = set("Annotated ClassVar Final Required NotRequired ReadOnly Box Rc Arc Ref Awaitable Promise Future Task ValueTask Readonly Partial Required NonNullable".split())
 
 
+@lru_cache(maxsize=65536)  # the same short pieces of code are asked about again and again
 def mask(text: str) -> str:
     """Blank out quoted text, so its brackets and words don't count. Positions stay the same."""
     return _QUOTED.sub(lambda m: '"' + "_" * (len(m[0]) - 2) + '"', text)
 
 
+@lru_cache(maxsize=65536)
 def quoted(code: str) -> str:
     """Code inside a sentence, or nothing when it is too long to read there."""
     code = re.sub(r"([(\[]) | ?,? (?=[)\]])", r"\1", " ".join(code.split())).replace("`", "'")

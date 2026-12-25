@@ -3,101 +3,104 @@
   <img src="web/logo-light.png" alt="BluePrint. Understand software. Beyond the code.">
 </picture>
 
-**Understand any app, part by part: what every folder, file and function does, and how they connect.**
+**Understand any app, even if you don't code.** BluePrint reads an app's code and turns it into a map you can walk
+through, with plain words beside every part. There is no AI in it, and none of the app's code is run.
 
 ![The Blueprint view: the Flaskr example in three layers, Screens, Server and Data](web/screens/blueprint.png)
 
-BluePrint reads an app's code and turns it into a map you can walk through, with plain words beside every part.
-There is no AI in it, and none of the app's code is run. To try the examples, open `web/index.html` in a desktop
-browser. There is nothing to install.
+## Try it
 
-## Open a folder or a repository
+You need [uv](https://docs.astral.sh/uv/), and git to open a repository link. The engine uses only Python's standard
+library.
 
-![The welcome screen: paste a repository link or choose a folder](web/screens/welcome.png)
+```bash
+git clone https://github.com/nfvlogic/BluePrint
+```
 
-## Features: the app in everyday words
-
-**Features** shows what people can do in a web app as cards, such as create an account, sign in or delete a post. Pick
-one and play it through step by step, from your click to what you see, then go to the code. **One-page summary** puts the whole app on one sheet to print or save as
-a PDF. Features are recognised where the code answers a web address. An app that runs wholly in the browser, such as a game,
-shows the buttons on its pages and what its authors say each part is for. A library shows neither, and unusual code can
-be missed or named oddly.
-
-## Security: a quick check while the map is made
-
-**Security** sorts what a quick read of the code turned up into the ten areas of the
-[OWASP Top 10 (2025)](https://owasp.org/Top10/2025/). Each finding says how serious it is, why it matters and how to fix
-it, and jumps to the line. It looks for things such as database commands glued together from text, keys written in the
-code, debug mode left on, unsafe ways of loading data and actions with no sign-in check.
-
-It is a first look, not an audit. It can't show that an app is secure: it misses things, and some of what it points at
-will be fine. It reads Python most closely and checks JavaScript, web pages and settings line by line. Known holes in
-packages aren't looked up, because nothing is sent anywhere. A map you share carries its findings with it.
-
-## Universe: every part, down to the line
-
-![The Universe view on a login function: what it takes, gives back, changes and uses](web/screens/universe.png)
-
-- **Open anything.** Go from a folder to a file to a single function. Each one says in plain words what it does,
-  and explains the technical terms it uses.
-- **Read it line by line.** Keep going into a function and its bars turn into the real code, with a plain sentence above
-  most lines: "If `username` is empty or not set", "Saves the changes in the database".
-- **Read what goes in and out.** What a function takes, what it gives back and when, which errors stop it, what it
-  changes, and what it touches outside itself. Click a line to see the code behind it.
-- **Follow the connections.** What uses a part is on the left, what it uses is on the right. Click one to go there.
-- **See it used.** Real lines from the project's own tests show how the part is meant to be used.
-- **Take the tour.** A few stops that show where the real work happens and what everything else leans on.
-
-## Blueprint: the app in layers
-
-![An open layer: every file of the server, each with its functions](web/screens/layer.png)
-
-- **See the layers.** Screens, server and data, with the connections between them. A library gets front, middle and
-  foundations instead.
-- **Zoom in.** Scroll into a layer and it opens into all its files, grouped by folder. Click a file to fly to it.
-- **Follow an action.** Pick a function and step through it, from the screen that calls it to the data it works with.
-
-## Learn a Flask app
-
-![Stop 3 of "Learn this app": a form, and the code that receives it](web/screens/learn.png)
-
-**Learn this app** walks through a Flask app in up to five stops, using its own code: how it starts, how a page reaches
-the browser, what happens when a form is sent, where data is saved, and how login protects a page. Each stop says why
-Flask apps are usually built that way. It looks for common names such as `create_app` and `login_required`, so an app
-written differently may get fewer stops.
-
-BluePrint also knows the popular Flask add-ons. Flask-SQLAlchemy, Flask-Login and Flask-WTF get plain words too, and
-their parts are joined up: a page to its form, a guarded page to the login page, and one table to another.
-
-Four projects are included: Flaskr, the small blog app from Flask's own tutorial, and Flask, Express and Gin themselves.
-
-## Use it on your own project
-
-You need [uv](https://docs.astral.sh/uv/), and git to open a repository link. The engine itself uses only Python's
-standard library.
-
-On a Mac, double-click `BluePrint.app`. Keep it inside this folder; you can drag it to the Dock. It needs uv, and quitting it
-stops BluePrint. The app isn't signed with an Apple developer account, so your Mac may block a downloaded copy.
-You can always use the terminal:
+```bash
+cd BluePrint
+```
 
 ```bash
 uv run python -m blueprint
 ```
 
 BluePrint opens in your browser on a welcome screen. Choose a folder, or paste a repository link such as
-`github.com/you/app`, and it maps the app. You can also name a folder directly:
+`github.com/you/app`, and it maps the app.
+
+![The welcome screen: paste a repository link or choose a folder](web/screens/welcome.png)
+
+Just want to look around? Open `web/index.html` in a desktop browser. Four projects are already mapped, with nothing to
+install: Flaskr (the blog app from Flask's tutorial), Flask, Express and Gin.
+
+## Start high up: what can you do in this app?
+
+**Features** shows what people can do as cards, each with a line saying what happens.
+
+![Features: cards such as Create an account, Sign in and Delete a post](web/screens/features.png)
+
+Pick one and play it through, from your click to what you see. Every step is explained in everyday words, with the line
+of code it was read from. **One-page summary** puts the whole app on one sheet to print or save as a PDF.
+
+![The Sign in story: step 3, checking the password, with its line of code](web/screens/story.png)
+
+## Then go deeper, down to the line
+
+![The Universe view on a login function: what it takes, gives back, changes and uses](web/screens/universe.png)
+
+- **Open anything.** Go from a folder to a file to a single function. Each says in plain words what it does, and
+  explains the technical terms it uses.
+- **Read it line by line.** Go into a function and you get the real code, with a plain sentence above most lines:
+  "If `username` is empty or not set", "Saves the changes in the database".
+- **Follow the connections.** What uses a part is on the left, what it uses is on the right.
+- **Take the tour.** A few stops that show where the real work happens.
+
+## See the app in layers
+
+![An open layer: every file of the server, each with its functions](web/screens/layer.png)
+
+**Blueprint** stacks screens, server and data, with the connections between them. Scroll into a layer to open it into
+its files, or pick an action and step through it from the screen that calls it to the data it works with.
+
+## Learn a Flask app
+
+![Stop 3 of "Learn this app": a form, and the code that receives it](web/screens/learn.png)
+
+**Learn this app** walks through a Flask app in up to five stops using its own code: how it starts, how a page reaches
+the browser, what happens when a form is sent, where data is saved and how login protects a page. It looks for common
+names such as `create_app` and `login_required`, so an app written differently may get fewer stops.
+
+## What it works with
+
+| Your app | The map and plain words | Feature cards |
+|---|---|---|
+| Flask | Yes, at its best, with the popular add-ons | Yes, with stories, plus **Learn this app** |
+| Express, FastAPI | Yes | Yes, with shorter stories |
+| Runs only in the browser (a game, a site) | Yes | The buttons on its pages |
+| Django and other Python | Yes | Only buttons written into its pages |
+| Go, Rust, Java, C, C++, C#, Ruby, PHP, Swift, Kotlin | Yes, read by pattern | Limited or none |
+| A library | Yes | None: there is nothing to click |
+
+## Your code stays yours
+
+- Everything happens on your computer. Nothing is sent anywhere.
+- Nothing in your project is changed, and none of its code is run.
+- Files that usually hold passwords, such as `.env`, are listed but never read.
+- A repository link is copied with git to a temporary folder, deleted once the map is made. A private repository works
+  only if git on your computer can already reach it. Paste the plain address: links with a `?` and `git@` addresses
+  aren't accepted yet.
+
+Each app gets its own page, `pages/<name>.html`. Map it again after you change it; if nothing changed, it opens at once.
+**The page holds the app's source code, so only share it if you would share the code.**
+
+You can also name a folder directly:
 
 ```bash
 uv run python -m blueprint path/to/your/project
 ```
 
-Each app gets its own page, `pages/<name>.html`. After you change the app, map it again to refresh the page. It all
-happens on your computer: nothing is sent anywhere, nothing in your project is changed, and none of its code is run. A
-repository link is copied with git to a temporary folder, which is deleted once the map is made. The page holds the
-app's source code, so only share it if you would share the code.
-
-Paste the plain address of a repository: links with a `?` in them and `git@` addresses aren't accepted yet. A private
-repository works only if git on your computer can already reach it.
+On a Mac you can double-click `BluePrint.app` instead. Keep it inside this folder. It isn't signed with an Apple
+developer account, so your Mac may block a downloaded copy.
 
 ## Where the explanations come from
 
@@ -113,6 +116,11 @@ Every connection says how sure it is:
 
 ## How it's built
 
+Plain Python and plain JavaScript, with no packages to install.
+
+<details>
+<summary>What each file does</summary>
+
 | File | Job |
 |---|---|
 | `blueprint/project.py` | Reads the folder: its files, its services, and the pages its code opens by name |
@@ -127,17 +135,19 @@ Every connection says how sure it is:
 | `blueprint/page.py` | Writes a page for each app, or `web/data.js` for the four examples (`--output web/data.js`) |
 | `blueprint/serve.py` | The welcome screen's small server: imports a folder or a repository, on this computer only |
 | `web/app.js` | The map and the panel, in plain JavaScript on one canvas |
-| `web/overview.js` | "Features": the features in everyday words, and the one-page summary |
-| `blueprint/security.py` | The quick security check, sorted by the OWASP Top 10 |
-| `web/security.js` | The Security view |
+| `web/overview.js` | "Features": the cards, the step-by-step stories and the one-page summary |
 | `web/learn.js` | "Learn this app": the five-stop path through a Flask app |
 | `web/layers.js` | The Blueprint view: which layer each part stands on, drawn as SVG |
 | `web/dive.js` | Zooming and dragging in the Blueprint view, and opening a layer into its files and functions |
+
+</details>
 
 The map packs circles inside circles, and the camera flies along the smoothest path between two of them. It moves a
 little, as if the code were alive, and the movement means something: a small light only travels along a connection that
 exists, and in an open function it goes down the lines and sets off each step in order. **Hold still** stops all of it,
 and nothing moves on a computer that is set to reduce motion.
+
+To run the tests:
 
 ```bash
 uv run pytest

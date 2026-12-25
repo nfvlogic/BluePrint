@@ -39,7 +39,10 @@ function floors(project) {
     if (rank[l.sure] < rank[join.sure]) join.sure = l.sure;
   }
   const all = [...joins.values()];
-  const count = (p, end) => all.filter((j) => j[end] === p).length;
+  // Counted once: looking through every connection each time two cards were compared made large apps stall.
+  const tally = { a: new Map(), b: new Map() };
+  for (const j of all) for (const end of ["a", "b"]) tally[end].set(j[end], (tally[end].get(j[end]) || 0) + 1);
+  const count = (p, end) => tally[end].get(p) || 0;
   const isApp = tables.length > 0 || all.some((j) => isScreen(j.a) !== isScreen(j.b) && (isCodeFile(j.a) || isCodeFile(j.b)));
   let levels;
   if (isApp) {
@@ -76,15 +79,24 @@ function actions(project, levels, home) {
   levels.forEach((level, n) => level.cards.forEach((p) => floor.set(p.i, n)));
   const screen = (p) => levels[floor.get(p.i)]?.name === "Screens";
   const found = [];
+  // The connections by where they start and end, so each function looks only at its own.
+  const from = new Map(), to = new Map();
+  project.links.forEach((l, n) => { for (const [map, i] of [[from, l.a], [to, l.b]]) (map.get(i) || map.set(i, []).get(i)).push(n); });
+  const touching = (map, f) => {
+    const found = [];
+    for (let i = f.i; i <= f.last; i++) found.push(...(map.get(i) || []));
+    return found.sort((x, y) => x - y).map((n) => project.links[n]);
+  };
   for (const f of project.parts) {
     const file = ["function", "method", "route"].includes(f.kind) && !f.test && !f.aside && home(f.i);
     if (!file || !floor.has(file.i) || screen(file)) continue;
-    const callers = project.links.filter((l) => within(f, l.b) && screen(home(l.a) || f));
-    const caller = callers.find((l) => project.parts.some((q) => within(f, q.i) && project.links.some((o) => o.a === q.i && home(o.b) === home(l.a)))) || callers[0];
+    const out = touching(from, f), reached = new Set(out.map((l) => home(l.b)));
+    const callers = touching(to, f).filter((l) => screen(home(l.a) || f));
+    const caller = callers.find((l) => reached.has(home(l.a))) || callers[0];
     const steps = [], seen = new Set();
     if (caller) steps.push({ part: home(caller.a), card: home(caller.a), how: "from", sure: caller.sure });
     steps.push({ part: f, card: file, how: "answers", sure: "confirmed" });
-    for (const l of project.links.filter((l) => within(f, l.a) && !within(f, l.b)).sort((x, y) => x.line - y.line)) {
+    for (const l of out.filter((l) => !within(f, l.b)).sort((x, y) => x.line - y.line)) {
       const card = home(l.b), part = project.parts[l.b];
       if (!card || card === file || !floor.has(card.i) || seen.has(part.i) || steps.length > 6) continue;
       seen.add(part.i);
@@ -265,8 +277,6 @@ function showView(name) {
   $("follow").hidden = !flat;
   $("overview").hidden = name !== "overview";
   overview();
-  $("secure").hidden = name !== "secure";
-  secure();
   if (flat) { $("layers").project = null; opened = null; cam = null; }
   document.querySelectorAll("#views button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.view === name));
   $("hint").hidden = true;
