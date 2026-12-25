@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BluePrint: understand any app, part by part</title>
+<meta name="description" content="See what every folder, file and function of a project does, in plain words, and how they connect.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23070a0e'/><path d='M4 4l8 8M12 4l-8 8' stroke='%23ffb347' stroke-width='1.6'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>BLUEPRINT</h1>
+  <p>Don't read the code. See how it lives.</p>
+  <nav id="projects" aria-label="Project"></nav>
+</header>
+
+<main>
+  <section id="panel" aria-label="Explanation">
+    <div id="find"><input id="search" type="search" placeholder="Find a file, function or word" aria-label="Find a file, function or word" autocomplete="off" spellcheck="false"></div>
+    <div id="story" tabindex="-1"></div>
+    <div id="tour"></div>
+  </section>
+
+  <section id="film" aria-label="Map">
+    <canvas id="map" role="img" aria-label="Map of the project. The panel describes the same parts and connections in text."></canvas>
+    <p id="left" class="side"></p>
+    <p id="right" class="side"></p>
+    <div id="foot">
+    <p id="legend"><span><i></i>certain</span><span><i class="dashed"></i>likely</span><span><i class="dotted"></i>only the name matches</span></p>
+    <div><button type="button" data-zoom="-.7" aria-label="Go out" title="Go out">−</button>
+    <button type="button" data-zoom=".7" aria-label="Go in" title="Go in">+</button>
+    <button type="button" data-go="0">Whole map</button>
+    <button id="still" type="button">Hold still</button></div>
+    </div>
+    <div id="hint" hidden></div>
+  </section>
+</main>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
