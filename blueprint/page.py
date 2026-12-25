@@ -178,8 +178,9 @@ def alone(data: str) -> str:
     """The page and everything it needs in one file, so that every app can have a page of its own."""
     read = lambda name: (WEB / name).read_text("utf-8")  # noqa: E731
     page = read("index.html").replace('<link rel="stylesheet" href="style.css">', f"<style>\n{read('style.css')}</style>")
-    logo = "data:image/png;base64," + base64.b64encode((WEB / "logo.png").read_bytes()).decode()
-    page = page.replace('"logo.png"', f'"{logo}"')
+    for name in ("logo.png", "logo-header.png"):  # the tab's icon, and the logo in the header
+        picture = base64.b64encode((WEB / name).read_bytes()).decode()
+        page = page.replace(f'"{name}"', f'"data:image/png;base64,{picture}"')
     page = page.replace('<script src="data.js"></script>', f"<script>{data}</script>")
     for name in ("layers.js", "dive.js", "app.js"):
         page = page.replace(f'<script src="{name}"></script>', f"<script>\n{read(name)}</script>")
