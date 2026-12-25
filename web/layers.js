@@ -8,7 +8,7 @@ let action = null, step = 0;  // the action being followed, and how far
 const LEAN = 26 * Math.PI / 180, ALONG = Math.cos(LEAN), DOWN = Math.sin(LEAN);
 const PLATE = { u: 560, v: 390, gap: 310 }, CARD = { u: 156, v: 108 };
 const PLACES = [[95, 130], [280, 130], [465, 130], [95, 282], [280, 282], [465, 282]];  // where cards stand on a floor
-const TINTS = ["255,179,71", "108,195,255", "170,140,255"];
+const TINTS = ["59,130,246", "214,226,242", "245,158,11"];  // the three floors of the logo
 const ICONS = {
   screen: "M2 4h20v14H2zM2 8h20M8 22h8M12 18v4",
   code: "M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16",

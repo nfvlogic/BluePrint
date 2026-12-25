@@ -1,4 +1,7 @@
-# BluePrint
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="web/logo-dark.png">
+  <img src="web/logo-light.png" alt="BluePrint. Understand software. Beyond the code.">
+</picture>
 
 **Understand any app, part by part: what every folder, file and function does, and how they connect.**
 

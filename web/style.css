@@ -1,13 +1,15 @@
 :root {
-  --film: #070a0e;
-  --panel: #0d1217;
-  --raised: #151c23;
-  --line: #202a33;
-  --ink: #e6eef4;
-  --dim: #93a2ae;
-  --uses: #ffb347;
-  --used: #6cc3ff;
-  --code: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --film: #0b0f17;
+  --panel: #111827;
+  --raised: #1a2432;
+  --line: #243044;
+  --ink: #f1f5f9;
+  --dim: #94a3b8;
+  --uses: #f59e0b;
+  --used: #60a5fa;
+  --blue: #3b82f6;
+  --sans: Inter, -apple-system, "Segoe UI", system-ui, sans-serif;
+  --code: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   color-scheme: dark;
 }
 * { box-sizing: border-box; margin: 0; }
@@ -15,7 +17,7 @@
 body {
   display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); height: 100dvh; min-width: 1000px;
   background: var(--film); color: var(--ink);
-  font: 14px/1.5 -apple-system, "Segoe UI", system-ui, sans-serif;
+  font: 14px/1.5 var(--sans);
 }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
@@ -24,13 +26,14 @@ code, pre { font-family: var(--code); font-size: .9em; }
 a { color: inherit; text-decoration-color: var(--dim); text-underline-offset: 3px; }
 
 header { display: flex; align-items: center; gap: 18px; padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
+header img { width: 34px; height: 34px; margin-right: -6px; }
 h1 { font-size: 15px; font-weight: 700; letter-spacing: .22em; }
 header p { color: var(--dim); flex: 1; }
 nav { display: flex; gap: 4px; }
 nav button { padding: 5px 12px; border-radius: 6px; color: var(--dim); }
 nav button::first-letter { text-transform: uppercase; }
 nav button:hover { color: var(--ink); }
-nav button[aria-pressed="true"] { background: var(--raised); color: var(--ink); }
+nav button[aria-pressed="true"] { background: var(--raised); color: var(--ink); box-shadow: inset 0 -2px var(--blue); }
 
 main { display: grid; grid-template-columns: 440px minmax(0, 1fr); min-height: 0; }
 #panel { display: flex; flex-direction: column; min-height: 0; background: var(--panel); border-right: 1px solid var(--line); }
@@ -64,7 +67,7 @@ h3.used { color: var(--used); }
 .steps i { font: 600 12px/20px var(--code); color: var(--uses); }
 .steps b { color: var(--uses); }
 .steps button { transition: background 1s; }
-.steps .now { background: rgba(255, 179, 71, .05); }
+.steps .now { background: rgba(245, 158, 11, .05); }
 .facts button { display: grid; grid-template-columns: 88px minmax(0, 1fr); padding: 4px 10px; }
 .facts i { font-style: normal; font-size: 12.5px; line-height: 1.5; color: var(--dim); }
 .facts span { color: var(--ink); }
@@ -91,26 +94,26 @@ summary:hover { color: var(--ink); }
 .source { margin-top: 8px; max-height: 60vh; overflow: auto; background: var(--film); border: 1px solid var(--line); border-radius: 8px; padding: 10px 0; font: 12px/1.6 var(--code); tab-size: 4; overflow-wrap: normal; }
 .source div { white-space: pre; padding-right: 14px; width: max-content; min-width: 100%; }
 .source div::before { content: attr(data-n); display: inline-block; width: 44px; margin-right: 14px; text-align: right; color: #55636f; user-select: none; }
-.source p { position: sticky; left: 0; margin: 9px 0 0; padding-right: 14px; font: 12.5px/1.45 var(--text, system-ui); color: #8fc6ea; }
+.source p { position: sticky; left: 0; margin: 9px 0 0; padding-right: 14px; font: 12.5px/1.45 var(--sans); color: #8fc6ea; }
 .source p code { color: #c4e4fb; }
 .source p + div { margin-bottom: 1px; }
 .plain .source p { display: none; }
-.source .here { background: rgba(108, 195, 255, .13); box-shadow: inset 2px 0 var(--used); }
+.source .here { background: rgba(96, 165, 250, .13); box-shadow: inset 2px 0 var(--used); }
 .source .c { color: #7f8f9c; }
 .source .s { color: #a8cfa0; }
 .source .k { color: #c6b3f2; }
-.source button { font: inherit; color: var(--uses); text-decoration: underline; text-decoration-color: rgba(255, 179, 71, .45); text-underline-offset: 3px; }
+.source button { font: inherit; color: var(--uses); text-decoration: underline; text-decoration-color: rgba(245, 158, 11, .45); text-underline-offset: 3px; }
 .source button.own { color: var(--ink); text-decoration-color: var(--dim); }
-.source button:hover { background: rgba(255, 179, 71, .16); }
+.source button:hover { background: rgba(245, 158, 11, .16); }
 
 #tour { padding: 14px 20px 16px; border-top: 1px solid var(--line); }
 #tour p { margin-bottom: 10px; }
 #tour small { display: block; color: var(--dim); font-size: 12.5px; }
 #tour div { display: flex; gap: 8px; }
 #tour button { flex: 1; padding: 10px; border-radius: 8px; background: var(--raised); text-align: center; font-weight: 600; }
-#tour button.main { background: var(--ink); color: var(--film); }
+#tour button.main { background: var(--blue); color: #fff; }
 #tour button:hover { background: var(--line); }
-#tour button.main:hover { background: #fff; }
+#tour button.main:hover { background: #2563eb; }
 
 #film { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: radial-gradient(circle at 50% 48%, #0a1017, var(--film) 72%); }
 #foot { position: absolute; left: 16px; right: 16px; bottom: 12px; display: flex; flex-wrap: wrap-reverse; justify-content: flex-end; align-items: center; gap: 4px; pointer-events: none; }
@@ -136,17 +139,17 @@ summary:hover { color: var(--ink); }
 #film.flat #map, #film.flat .side, #film.flat [data-zoom], #film.flat #foot [data-go] { display: none; }
 #layers .title { font-size: 21px; font-weight: 650; fill: var(--ink); }
 #layers .title tspan { font-size: 14px; font-weight: 400; fill: var(--dim); }
-#layers .join path { fill: none; stroke: rgba(230, 238, 244, .26); stroke-width: 1.4; transition: stroke .3s, opacity .3s; }
-#layers .join circle { fill: rgba(230, 238, 244, .55); pointer-events: none; }
-#layers marker path { fill: rgba(230, 238, 244, .5); }
-#layers .join.lit path { stroke: rgba(230, 238, 244, .85); stroke-width: 1.8; }
+#layers .join path { fill: none; stroke: rgba(226, 232, 240, .26); stroke-width: 1.4; transition: stroke .3s, opacity .3s; }
+#layers .join circle { fill: rgba(226, 232, 240, .55); pointer-events: none; }
+#layers marker path { fill: rgba(226, 232, 240, .5); }
+#layers .join.lit path { stroke: rgba(226, 232, 240, .85); stroke-width: 1.8; }
 #layers .join.dim { opacity: .18; }
 #layers .card { cursor: pointer; transition: opacity .3s; }
-#layers .card rect { fill: #121920; stroke: rgba(var(--tint), .6); transition: fill .3s, stroke .3s; }
+#layers .card rect { fill: var(--panel); stroke: rgba(var(--tint), .6); transition: fill .3s, stroke .3s; }
 #layers .card path { fill: none; stroke: rgb(var(--tint)); stroke-width: 1.3; stroke-linejoin: round; stroke-linecap: round; }
 #layers .card text { fill: var(--ink); font: 600 17px var(--code); text-anchor: middle; }
-#layers .card .note { fill: var(--dim); font: 13px -apple-system, "Segoe UI", system-ui, sans-serif; }
-#layers .card:hover rect, #layers .card:focus-visible rect, #layers .card.on rect { fill: #1b242d; stroke: rgb(var(--tint)); }
+#layers .card .note { fill: var(--dim); font: 13px var(--sans); }
+#layers .card:hover rect, #layers .card:focus-visible rect, #layers .card.on rect { fill: var(--raised); stroke: rgb(var(--tint)); }
 #layers .card:focus-visible { outline: 0; }
 #layers .card.dim { opacity: .4; }
 @media (prefers-reduced-motion: no-preference) {

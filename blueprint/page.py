@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import re
 import sys
@@ -176,6 +177,8 @@ def alone(data: str) -> str:
     web = Path(__file__).parent.parent / "web"
     read = lambda name: (web / name).read_text("utf-8")  # noqa: E731
     page = read("index.html").replace('<link rel="stylesheet" href="style.css">', f"<style>\n{read('style.css')}</style>")
+    logo = "data:image/png;base64," + base64.b64encode((web / "logo.png").read_bytes()).decode()
+    page = page.replace('"logo.png"', f'"{logo}"')
     page = page.replace('<script src="data.js"></script>', f"<script>{data}</script>")
     for name in ("layers.js", "app.js"):
         page = page.replace(f'<script src="{name}"></script>', f"<script>\n{read(name)}</script>")

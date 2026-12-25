@@ -7,7 +7,8 @@ const first = (text) => text.split(/(?<=[.!?])\s+(?=[A-Z`"'(“])/)[0];
 const many = (n, one, more = one + "s") => `${n.toLocaleString("en")} ${n === 1 ? one : more}`;
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const { projects: DATA, words: WORDS } = window.BLUEPRINT;
-const BONE = "205,226,240", USES = "255,179,71", USED = "108,195,255";
+const BONE = "214,226,242", USES = "245,158,11", USED = "96,165,250";
+const SANS = 'Inter, -apple-system, "Segoe UI", system-ui, sans-serif', MONO = '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 const FROM = { authors: "In the words of its authors", name: "Worked out from its name", links: "Worked out from the code", custom: "From the package's own description", none: "" };
 const SOURCES = Object.keys(FROM);
 const SURE = { confirmed: "", inferred: "likely", possible: "only the name matches" };
@@ -570,7 +571,7 @@ function sheetOf(p, x, y, r) {
 /** The inside of the open part: one bar per line, lit where another part is used. */
 function film(p, sheet, play) {
   const { x, y, r } = spot(p), called = play && play.t > play.lead && play.user ? Math.exp((play.lead - play.t) / 1100) : 0;
-  skin({ i: p.i, gap: 1.4 }, x, y, r, "rgba(13,18,23,.96)", `rgba(${BONE},${.5 + called * .18})`, 1.2);
+  skin({ i: p.i, gap: 1.4 }, x, y, r, "rgba(17,24,39,.96)", `rgba(${BONE},${.5 + called * .18})`, 1.2);
   if (r < 40) return;
   if (sheet.empty) { label(p.name, x, y, 15, 1, r * 1.7); return; }
   const lit = play && play.t > play.lead && play.y < sheet.bottom + 30 ? play.y : -1e4, reach = Math.max(16, sheet.high * 2.4);
@@ -591,13 +592,13 @@ function write(b, sheet, alpha, words) {
   const y = b.y + sheet.high * (.5 + .2 * words), code = `${sheet.size}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
   ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.font = code;
   if (over && over === b.step) { ctx.fillStyle = `rgba(${USES},.1)`; ctx.fillRect(b.x - 6, y - sheet.size * .8, ctx.measureText(b.text).width + 12, sheet.size * 1.6); }
-  ctx.fillStyle = `rgba(230,238,244,${alpha * (b.comment ? .5 : 1)})`; ctx.fillText(b.text, b.x, y);
+  ctx.fillStyle = `rgba(241,245,249,${alpha * (b.comment ? .5 : 1)})`; ctx.fillText(b.text, b.x, y);
   const name = b.step?.p.name, begin = name ? b.text.indexOf(name) : -1;
   if (begin >= 0) { ctx.fillStyle = `rgba(${USES},${alpha})`; ctx.fillText(name, b.x + ctx.measureText(b.text.slice(0, begin)).width, y); }
   if (!words || !b.said) return;
   let x = b.x;
   b.said.split("`").forEach((piece, i) => {  // every second piece is a name from the code
-    ctx.font = i % 2 ? "11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" : '12.5px -apple-system, "Segoe UI", system-ui, sans-serif';
+    ctx.font = i % 2 ? `11.5px ${MONO}` : `12.5px ${SANS}`;
     ctx.fillStyle = `rgba(${USED},${words * (i % 2 ? .95 : .8)})`;
     ctx.fillText(piece, x, b.y + sheet.high * .24);
     x += ctx.measureText(piece).width;
@@ -605,14 +606,14 @@ function write(b, sheet, alpha, words) {
 }
 
 function label(text, x, y, size, alpha, room, align = "center", weight = 600) {
-  ctx.font = `${weight} ${size}px -apple-system, "Segoe UI", system-ui, sans-serif`;
+  ctx.font = `${weight} ${size}px ${SANS}`;
   const asked = `${text} ${size} ${weight} ${room}`;
   if (room && !fits.has(asked)) { while (text.length > 4 && ctx.measureText(text).width > room) text = text.replace(/…$/, "").slice(0, -1) + "…"; fits.set(asked, text); }
   if (room) text = fits.get(asked);
   ctx.textAlign = align; ctx.textBaseline = "middle";
   ctx.lineWidth = 4; ctx.lineJoin = "round";
-  ctx.strokeStyle = `rgba(7,10,14,${alpha * .85})`; ctx.strokeText(text, x, y);
-  ctx.fillStyle = `rgba(230,238,244,${alpha})`; ctx.fillText(text, x, y);
+  ctx.strokeStyle = `rgba(11,15,23,${alpha * .85})`; ctx.strokeText(text, x, y);
+  ctx.fillStyle = `rgba(241,245,249,${alpha})`; ctx.fillText(text, x, y);
 }
 const fits = new Map();  // names already cut to size
 
@@ -623,7 +624,7 @@ function veil() {
     shade(v, !v.side ? 1 : docks.some((d) => d.side === v.side) ? aside : 0);
     if (v.shade < .01) continue;
     const x = v.dx < 0 ? W : 0, y = v.dy < 0 ? H : 0, fade = ctx.createLinearGradient(x, y, x + v.dx, y + v.dy);
-    for (const [at, much] of [[0, .94], [.6, .84], [1, 0]]) fade.addColorStop(at, `rgba(7,10,14,${much * v.shade})`);
+    for (const [at, much] of [[0, .94], [.6, .84], [1, 0]]) fade.addColorStop(at, `rgba(11,15,23,${much * v.shade})`);
     ctx.fillStyle = fade;
     ctx.fillRect(Math.min(x, x + v.dx), Math.min(y, y + v.dy), Math.abs(v.dx) || W, Math.abs(v.dy) || H);
   }
@@ -695,7 +696,7 @@ function draw() {
     const taken = [[0, 0, W, 34], [0, H - 34, W, H], ...veils.filter((v) => v.side && v.shade > .5).map((v) => (v.side < 0 ? [0, 0, SIDE - 40, H] : [W - SIDE + 40, 0, W, H]))];
     for (const k of (free ? roomy(P.root) : named()).sort((a, b) => (over === b) - (over === a) || b.r - a.r)) {
       const s = spot(k), size = s.r > 60 ? 15 : s.r > 26 ? 13 : 11.5;
-      ctx.font = `600 ${size}px -apple-system, "Segoe UI", system-ui, sans-serif`;
+      ctx.font = `600 ${size}px ${SANS}`;
       const wide = Math.min(ctx.measureText(k.name).width, 170), y = wideOpen(k) ? s.y - s.r + 12 : k.r * view.k > 15 ? s.y : s.y + s.r + 9;
       const rx = sx(k.x), ry = sy(k.y) + (y - s.y), box = [rx - wide / 2 - 3, ry - size * .6, rx + wide / 2 + 3, ry + size * .6];  // judged where it rests, so names don't blink
       if (over !== k && (s.r < 3 || taken.some((t) => box[0] < t[2] && t[0] < box[2] && box[1] < t[3] && t[1] < box[3]))) continue;
