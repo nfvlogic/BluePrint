@@ -35,6 +35,12 @@
 <a href="#what-it-works-with"><b>What it works with</b></a>
 </p>
 
+<p align="center">
+<img src="web/trailer.gif" alt="BluePrint trailer: the whole app as one map, flying into folders and files, the layers opening, and a sign-in feature played step by step" width="960">
+<br>
+<a href="web/trailer.mp4?raw=true"><b>▶ Watch the trailer with sound</b></a>
+</p>
+
 ---
 
 ## How it works
