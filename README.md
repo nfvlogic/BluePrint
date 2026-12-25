@@ -12,7 +12,8 @@ Open `web/index.html` in a desktop browser to try the examples. There is nothing
 - **Open anything.** Go from a folder to a file to a single function. Each one says in plain words what it does,
   and explains the technical terms it uses.
 - **Switch between two views.** *Universe* is the map of circles inside circles. *Blueprint* stacks the app in layers, such
-  as screens, server and data, with the connections between them. There you can also
+  as screens, server and data, with the connections between them. Scroll into a
+  layer and it opens into all its files, and closer still each file opens into its functions. There you can also
   **follow an action**: pick a function and step through it, from the screen that calls it to the data it works with.
 - **See how it works.** A function opens like a film: one bar for each line of code. The lit lines are its steps,
   and each one leads to the part it uses.
@@ -86,6 +87,7 @@ Every connection says how sure it is:
 | `blueprint/serve.py` | The welcome screen's small server: imports a folder or a repository, on this computer only |
 | `web/app.js` | The map and the panel, in plain JavaScript on one canvas |
 | `web/layers.js` | The Blueprint view: which layer each part stands on, drawn as SVG |
+| `web/dive.js` | Zooming and dragging in the Blueprint view, and opening a layer into its files and functions |
 
 The map packs circles inside circles, and the camera flies along the smoothest path between two of them. It moves a
 little, as if the code were alive, and the movement means something: a small light only travels along a connection that

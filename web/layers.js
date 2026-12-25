@@ -59,7 +59,9 @@ function floors(project) {
     if (!linked.length) levels = [{ name: "Code", says: "no connections found between files", icon: "code", cards: files.filter(isCodeFile) }];
   }
   levels = levels.filter((level) => level.cards.length);
+  const page = (p) => (/\.(html?|jinja2?|j2|vue|svelte|jsx|tsx)$/i.test(p.name) ? 1 : 0);
   for (const level of levels) level.cards.sort((x, y) => count(y, "a") + count(y, "b") - count(x, "a") - count(x, "b") || y.used - x.used);
+  for (const level of levels) if (level.name === "Screens") level.cards.sort((x, y) => page(y) - page(x));
   return { levels, joins: all, actions: actions(project, levels, home), home };
 }
 
@@ -135,7 +137,8 @@ function pane(floor, tint) {
   const slab = (drop, more) => `<g transform="translate(0 ${drop})"><rect transform="${lie(floor, 0, 0)}" width="${PLATE.u}" height="${PLATE.v}" rx="40" ${more}/></g>`;
   return slab(6, `fill="rgba(${tint},.18)" stroke="rgba(${tint},.45)"`) +
     slab(0, `fill="url(#panel${floor})"`) +
-    slab(0, `class="rim" stroke="rgb(${tint})" style="--tint:${tint}"`);
+    slab(0, `class="rim" pathLength="1" stroke="rgb(${tint})" style="--tint:${tint}"`) +
+    slab(0, `class="shine" pathLength="1" style="animation-delay:${2 + floor * 1.4}s"`);  // a light that runs round the rim
 }
 
 /** The colour of each panel: faint at the back, full at the front. */
@@ -150,7 +153,10 @@ function stack() {
   const svg = $("layers"), { levels, joins } = P.floors ||= floors(P);
   if (action && !P.floors.actions.includes(action)) action = null;  // another project is open
   const needed = new Set(action?.steps.map((s) => s.card));
-  if (svg.project !== P.name) { svg.project = P.name; svg.classList.add("enter"); setTimeout(() => svg.classList.remove("enter"), 1200); }  // floors rise once
+  if (svg.drawn !== P.name) { svg.drawn = P.name; opened = null; cam = null; svg.project = null; }  // another app: start from the whole stack
+  if (opened !== null) return board(levels);
+  svg.classList.remove("board", "far");
+  if (svg.project !== P.name) { svg.project = P.name; svg.classList.add("enter"); setTimeout(() => svg.classList.remove("enter"), 2600); }  // the floors build themselves once
   const shownOn = levels.map((level) => [...level.cards.filter((p) => needed.has(p)), ...level.cards.filter((p) => !needed.has(p))].slice(0, PLACES.length));
   const spots = new Map();
   levels.forEach((level, floor) => shownOn[floor].forEach((p, n) => {
@@ -162,9 +168,9 @@ function stack() {
 
   for (let floor = levels.length - 1; floor >= 0; floor--) {
     const level = levels[floor], tint = TINTS[floor], name = level.cards.length > PLACES.length ? `${PLACES.length} of ${level.cards.length}` : `${level.cards.length}`;
-    out.push(`<g class="floor" style="animation-delay:${floor * .12}s">` +
+    out.push(`<g class="floor" data-floor="${floor}" tabindex="0" role="button" aria-label="Open the ${level.name} layer" style="animation-delay:${(levels.length - 1 - floor) * .22}s">` +
       pane(floor, tint) +
-      `<text transform="${lie(floor, 30, 42)}" class="title">${level.name}<tspan dx="12">${level.says} · ${name}</tspan></text></g>`);
+      `<text transform="${lie(floor, 30, 42)}" class="title">${level.name}<tspan dx="12">${level.says} · ${name} · open ↗</tspan></text></g>`);
   }
 
   // At rest, one beam between two floors says how much they have to do with each other. Single lines show on request.
@@ -173,10 +179,10 @@ function stack() {
     const n = joins.filter((j) => [floorOf.get(j.a.i), floorOf.get(j.b.i)].sort().join() === `${floor},${floor + 1}`).length;
     if (!n) continue;
     const [x, y] = onto(floor, 470, PLATE.v), end = y + PLATE.gap - 30, mid = (y + end) / 2 + 8;
-    out.push(`<g class="beam"><path id="beam${floor}" d="M${x} ${y + 6} V${end}"/>` +
+    out.push(`<g class="beam"><path id="beam${floor}" pathLength="1" d="M${x} ${y + 6} V${end}"/>` +
       `<circle r="8" cx="${x}" cy="${y + 6}" fill="rgb(${TINTS[floor]})"/><circle r="8" cx="${x}" cy="${end}" fill="rgb(${TINTS[floor + 1]})"/>` +
       (calm ? "" : `<circle r="3" fill="#fff"><animateMotion dur="3.6s" repeatCount="indefinite"><mpath href="#beam${floor}"/></animateMotion></circle>`) +
-      `<rect x="${x - 46}" y="${mid - 15}" width="92" height="28" rx="14"/><text x="${x}" y="${mid + 4}">${many(n, "link")}</text></g>`);
+      `<rect x="${x - 46}" y="${mid - 15}" width="92" height="28" rx="14"/><text x="${x}" y="${mid + 4}" data-count="${n}">${many(n, "link")}</text></g>`);
   }
 
   const route = [];  // the followed action, as lines from one card to the next
@@ -204,7 +210,7 @@ function stack() {
     const note = fact(p) || (p.kind === "table" ? "table" : inside ? many(inside, "part") : p.end ? many(p.end, "line") : "file");
     const numbers = action ? action.steps.flatMap((s, n) => (s.card === p ? [n + 1] : [])) : [];
     const state = !action ? (p.i === here ? " on" : "") : action.steps[step].card === p ? " on" : numbers.length ? "" : " dim";
-    out.push(`<g class="card${state}" data-part="${p.i}" tabindex="0" role="button" aria-label="${esc(p.name)}" style="--tint:${tint};animation-delay:${.2 + floor * .12}s">` +
+    out.push(`<g class="card${state}" data-floor="${floor}" data-part="${p.i}" tabindex="0" role="button" aria-label="${esc(p.name)}" style="--tint:${tint};animation-delay:${.5 + (levels.length - 1 - floor) * .22 + shownOn[floor].indexOf(p) * .07}s">` +
       `<g class="rise">` +
       `<g transform="${lie(floor, u - CARD.u / 2, v - CARD.v / 2)}"><rect class="face" width="${CARD.u}" height="${CARD.v}" rx="18"/>` +
       `<path transform="translate(${CARD.u / 2 - 17} 14) scale(1.4)" d="${ICONS[p.kind === "table" ? "data" : level.icon]}"/>` +
@@ -213,12 +219,24 @@ function stack() {
   }
 
   const low = (levels.length - 1) * PLATE.gap, wide = (PLATE.u + PLATE.v) * ALONG;
-  svg.setAttribute("viewBox", `-30 ${-PLATE.u * DOWN - 20} ${wide + 60} ${low + (PLATE.u + PLATE.v) * DOWN + 40}`);
   svg.innerHTML = `<defs><marker id="head" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1l6 3-6 3z"/></marker>${paints(levels.length)}</defs>` + out.join("");
+  if (!cam) settle_({ x: -30, y: -PLATE.u * DOWN - 20, w: wide + 60, h: low + (PLATE.u + PLATE.v) * DOWN + 40 }); else look_(cam);
   if (still) svg.pauseAnimations(); else svg.unpauseAnimations();
+  if (!calm && svg.classList.contains("enter")) svg.querySelectorAll("[data-count]").forEach(countUp);
   $("layers").classList.toggle("focus", !!action);
   if (!action) lift(here);
   follow();
+}
+
+/** A number of links that runs up to its value as the floors arrive. */
+function countUp(text) {
+  const to = +text.dataset.count, start = performance.now() + 700;
+  const tick_ = (now) => {
+    const t = Math.max(0, Math.min(1, (now - start) / 900));
+    text.textContent = many(Math.round(to * (1 - (1 - t) ** 3)), "link");
+    if (t < 1 && text.isConnected) requestAnimationFrame(tick_);
+  };
+  tick_(performance.now());
 }
 
 /** Bring out what one card is connected to, and let the rest step back. */
@@ -240,7 +258,7 @@ function showView(name) {
   $("film").classList.toggle("flat", flat);
   $("layers").toggleAttribute("hidden", !flat);
   $("follow").hidden = !flat;
-  if (flat) $("layers").project = null;
+  if (flat) { $("layers").project = null; opened = null; cam = null; }
   document.querySelectorAll("#views button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.view === name));
   $("hint").hidden = true;
   if (flat) stack(); else { over = null; draw(); tick(); }
@@ -251,12 +269,13 @@ document.addEventListener("click", (e) => {
   const turn = e.target.closest("[data-step]");
   if (turn) walk(+turn.dataset.step);
   else if (view) showView(view.dataset.view);
-  else if (card) { action = null; const part = P.parts[card.dataset.part]; if (part === at) stack(); else go(part); }
-  else if (e.target.id === "still" && flat) { if (still) $("layers").pauseAnimations(); else $("layers").unpauseAnimations(); }
+  else if (card) { action = null; $("hint").hidden = true; const part = P.parts[card.dataset.part]; if (part === at) stack(); else go(part); }
+  else if (e.target.id === "still" && flat) { $("film").classList.toggle("halt", still); if (still) $("layers").pauseAnimations(); else $("layers").unpauseAnimations(); }
 });
 document.addEventListener("change", (e) => {
   if (!e.target.closest("#follow")) return;
   action = P.floors.actions[e.target.value] || null;
+  cam = null;
   if (action) walk(0); else stack();
 });
 document.addEventListener("keydown", (e) => {
