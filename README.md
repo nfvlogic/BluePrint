@@ -5,42 +5,61 @@
 
 **Understand any app, part by part: what every folder, file and function does, and how they connect.**
 
-![BluePrint showing what a login function gives back, changes and uses, step by step](web/preview.png)
+![The Blueprint view: the Flaskr example in three layers, Screens, Server and Data](web/screens/blueprint.png)
 
-Open `web/index.html` in a desktop browser to try the examples. There is nothing to install.
+BluePrint reads an app's code and turns it into a map you can walk through, with plain words beside every part.
+There is no AI in it, and none of the app's code is run. To try the examples, open `web/index.html` in a desktop
+browser. There is nothing to install.
+
+## Open a folder or a repository
+
+![The welcome screen: paste a repository link or choose a folder](web/screens/welcome.png)
+
+## Universe: every part, down to the line
+
+![The Universe view on a login function: what it takes, gives back, changes and uses](web/screens/universe.png)
 
 - **Open anything.** Go from a folder to a file to a single function. Each one says in plain words what it does,
   and explains the technical terms it uses.
-- **Switch between two views.** *Universe* is the map of circles inside circles. *Blueprint* stacks the app in layers, such
-  as screens, server and data, with the connections between them. Scroll into a
-  layer and it opens into all its files, and closer still each file opens into its functions. There you can also
-  **follow an action**: pick a function and step through it, from the screen that calls it to the data it works with.
-- **See how it works.** A function opens like a film: one bar for each line of code. The lit lines are its steps,
-  and each one leads to the part it uses.
 - **Read it line by line.** Keep going into a function and its bars turn into the real code, with a plain sentence above
-  every line: "If `username` is empty or not set", "Saves the changes in the database". The panel shows the same.
+  most lines: "If `username` is empty or not set", "Saves the changes in the database".
 - **Read what goes in and out.** What a function takes, what it gives back and when, which errors stop it, what it
-  changes, and what it touches outside itself, such as the screen, a file or a database table. Click a line to see
-  the code behind it.
-- **See it used.** Real lines from the project's own tests show how the part is meant to be used.
-- **Explore freely.** Move and zoom the map like a street map. The explanation follows, and opens whatever you have come
-  close to. The arrow keys, `+` and `-` work too.
+  changes, and what it touches outside itself. Click a line to see the code behind it.
 - **Follow the connections.** What uses a part is on the left, what it uses is on the right. Click one to go there.
-- **Follow a click through a Flask app.** From a button, form or script on a page, to the function that answers it, to the
-  database table it reads or changes, and to the check that tries it out.
+- **See it used.** Real lines from the project's own tests show how the part is meant to be used.
 - **Take the tour.** A few stops that show where the real work happens and what everything else leans on.
-- **Know the popular Flask add-ons.** Flask-SQLAlchemy, Flask-Login and Flask-WTF get plain words too, and their parts are
-  joined up: a page to its form, a guarded page to the login page, and one table to another.
 
-Four projects are included, so you can try it right away: Flaskr, the small blog app from Flask's own tutorial, and
-Flask, Express and Gin themselves.
+## Blueprint: the app in layers
+
+![An open layer: every file of the server, each with its functions](web/screens/layer.png)
+
+- **See the layers.** Screens, server and data, with the connections between them. A library gets front, middle and
+  foundations instead.
+- **Zoom in.** Scroll into a layer and it opens into all its files, grouped by folder. Click a file to fly to it.
+- **Follow an action.** Pick a function and step through it, from the screen that calls it to the data it works with.
+
+## Learn a Flask app
+
+![Stop 3 of "Learn this app": a form, and the code that receives it](web/screens/learn.png)
+
+**Learn this app** walks through a Flask app in up to five stops, using its own code: how it starts, how a page reaches
+the browser, what happens when a form is sent, where data is saved, and how login protects a page. Each stop says why
+Flask apps are usually built that way. It looks for common names such as `create_app` and `login_required`, so an app
+written differently may get fewer stops.
+
+BluePrint also knows the popular Flask add-ons. Flask-SQLAlchemy, Flask-Login and Flask-WTF get plain words too, and
+their parts are joined up: a page to its form, a guarded page to the login page, and one table to another.
+
+Four projects are included: Flaskr, the small blog app from Flask's own tutorial, and Flask, Express and Gin themselves.
 
 ## Use it on your own project
 
-You need [uv](https://docs.astral.sh/uv/). The engine itself uses only Python's standard library.
+You need [uv](https://docs.astral.sh/uv/), and git to open a repository link. The engine itself uses only Python's
+standard library.
 
 On a Mac, double-click `BluePrint.app`. Keep it inside this folder; you can drag it to the Dock. It needs uv, and quitting it
-stops BluePrint. You can also use the terminal:
+stops BluePrint. The app isn't signed with an Apple developer account, so your Mac may block a downloaded copy.
+You can always use the terminal:
 
 ```bash
 uv run python -m blueprint
@@ -57,6 +76,9 @@ Each app gets its own page, `pages/<name>.html`. After you change the app, map i
 happens on your computer: nothing is sent anywhere, nothing in your project is changed, and none of its code is run. A
 repository link is copied with git to a temporary folder, which is deleted once the map is made. The page holds the
 app's source code, so only share it if you would share the code.
+
+Paste the plain address of a repository: links with a `?` in them and `git@` addresses aren't accepted yet. A private
+repository works only if git on your computer can already reach it.
 
 ## Where the explanations come from
 
