@@ -186,9 +186,12 @@ let free = true, drag = null, glide = null, zoom = null, moved = 0, focus = null
 const sx = (x) => (x - view.x) * view.k + view.cx, sy = (y) => (y - view.y) * view.k + view.cy;
 const spot = (p) => ({ x: sx(p.x + p.dx - anchor.x), y: sy(p.y + p.dy - anchor.y), r: (p.r + (p === at ? 0 : p.breath)) * view.k });
 
+/** Too narrow for a list on each side of the map; the panel still gives both. */
+const tight = () => W < 640;
+
 /** Where the camera rests to look at a part, with room for its neighbours on both sides. */
 function frame(p) {
-  const left = docks.some((d) => d.side < 0) ? 230 : 30, right = docks.some((d) => d.side > 0) ? 230 : 30;
+  const left = !tight() && docks.some((d) => d.side < 0) ? 230 : 30, right = !tight() && docks.some((d) => d.side > 0) ? 230 : 30;
   const r = Math.min((W - left - right) / 2 - 40, H / 2 - 64, !leaf(p) ? 1e9 : textOf(p).length ? 190 : 110);
   return { x: p.x, y: p.y, k: Math.max(r, 60) / p.r, cx: left + (W - left - right) / 2, cy: H / 2 };
 }
@@ -227,7 +230,6 @@ function look(p, jump, here) {
   }
   $("left").textContent = real.length ? `Used by${real.length > 12 ? ` (12 of ${real.length})` : ""}` : checks ? `Used only by ${many(checks, "check")}` : "";
   $("right").textContent = uses.length ? `${p.i ? "Uses" : "Uses from outside"}${uses.length > 12 ? ` (12 of ${uses.length})` : ""}` : "";
-  $("legend").hidden = !docks.length && !inner.length;
   const to = frame(p);
   over = null; $("hint").hidden = true;
   enliven(p, jump);
@@ -640,7 +642,7 @@ function draw() {
   if (outside && at.i) paint(outside, within(outside, at.i) ? 1 : .3);
   const here = spot(at), sheet = leaf(at) ? sheetOf(at, here.x, here.y, here.r) : null, rows = sheet?.rows, play = sheet && reading(sheet);
   const appeared = Math.max(0, grown * 2 - 1) * (birth >= 0 ? Math.min(1, Math.max(0, (clock - birth - 700) / 1100)) : 1);
-  aside = sheet ? Math.min(1, Math.max(0, 3 - here.r / (W / 2 - 230) * 2)) : 1;
+  aside = tight() ? 0 : sheet ? Math.min(1, Math.max(0, 3 - here.r / (W / 2 - 230) * 2)) : 1;
   $("left").style.opacity = $("right").style.opacity = aside;
   if (sheet) film(at, sheet, play);
   const shown = appeared, touching = (p) => over && (over.p ? over.p === p : within(p, over.i));
@@ -962,7 +964,6 @@ function open(jump, here) {
   $("story").className = "fresh";
   story(at); guide(); look(at, jump, here);
   stack();
-  if (flat) $("legend").hidden = false;
 }
 
 document.addEventListener("click", (e) => {

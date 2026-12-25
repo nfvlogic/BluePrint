@@ -38,7 +38,8 @@ Flask, Express and Gin themselves.
 
 You need [uv](https://docs.astral.sh/uv/). The engine itself uses only Python's standard library.
 
-On a Mac, double-click `Open an app.command`. Or use the terminal:
+On a Mac, double-click `BluePrint.app`. Keep it inside this folder; you can drag it to the Dock. It needs uv, and quitting it
+stops BluePrint. You can also use the terminal:
 
 ```bash
 uv run python -m blueprint

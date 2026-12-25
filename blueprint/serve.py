@@ -20,11 +20,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import quote, unquote
 
-from .page import PAGES, WEB, write
+from .page import PAGES, WEB, alone, write
 
 PORT = 8421
 _REPOSITORY = re.compile(r"^(?:https://)?((?:github\.com|gitlab\.com|bitbucket\.org|codeberg\.org)/[\w.~/-]+?|[\w.-]+\.\w+/[\w.~/-]+?\.git)/?$")
-_FILES = {"/logo.png": "image/png", "/welcome.jpg": "image/jpeg", "/style.css": "text/css; charset=utf-8"}
+_FILES = {"/logo.png": "image/png", "/logo-light.png": "image/png", "/welcome.jpg": "image/jpeg", "/style.css": "text/css; charset=utf-8"}
 _CHOOSE = 'POSIX path of (choose folder with prompt "Which app do you want to explore?")'
 _busy = threading.Lock()  # one app is mapped at a time
 
@@ -76,6 +76,13 @@ def mapped(source: str) -> str:
     return "/pages/" + quote(page.name)
 
 
+def current(page: Path) -> str:
+    """A saved map, shown with the app as it is today, however long ago it was made."""
+    text = page.read_text("utf-8")
+    data = re.search(r"<script>(window\.BLUEPRINT=.*?;\n)</script>", text, re.S)
+    return alone(data[1]) if data else text
+
+
 def welcome(secret: str) -> str:
     made = sorted(PAGES.glob("*.html"), key=lambda p: -p.stat().st_mtime)[:6]
     recent = "".join(f'<a href="/pages/{quote(p.name)}">{html.escape(p.stem)}</a>' for p in made)
@@ -112,7 +119,7 @@ class Handler(BaseHTTPRequestHandler):
         elif path in _FILES:
             self.send((WEB / path[1:]).read_bytes(), _FILES[path])
         elif page := next((p for p in PAGES.glob("*.html") if path == f"/pages/{p.name}"), None):
-            self.send(page.read_bytes())
+            self.send(current(page))
         else:
             self.send("Not found.", status=404)
 

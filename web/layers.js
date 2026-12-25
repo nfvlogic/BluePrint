@@ -203,7 +203,7 @@ function showView(name) {
   if (flat) $("layers").project = null;
   document.querySelectorAll("#views button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.view === name));
   $("hint").hidden = true;
-  if (flat) { $("legend").hidden = false; stack(); } else { over = null; draw(); tick(); }
+  if (flat) stack(); else { over = null; draw(); tick(); }
 }
 
 document.addEventListener("click", (e) => {
