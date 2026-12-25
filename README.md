@@ -8,12 +8,44 @@ through, with plain words beside every part. There is no AI in it, and none of t
 
 `flask` `python` `javascript` `code-visualization` `developer-tools` `learning`
 
-![The whole Flask project as one map: folders as circles inside circles, with lines to the packages it relies on](web/screens/universe-whole.png)
+## How it works
 
-## The map: your whole app at once
+1. **Open an app** on the welcome screen.
+2. **Explore the map** of the whole app, and fly into any part of it.
+3. **See it in layers**, from the screens down to the data.
+4. **See what people can do** in it, step by step.
+
+## 1. Open an app
+
+You need [uv](https://docs.astral.sh/uv/), and git to open a repository link. The engine uses only Python's standard
+library.
+
+```bash
+git clone https://github.com/nfvlogic/BluePrint
+```
+
+```bash
+cd BluePrint
+```
+
+```bash
+uv run python -m blueprint
+```
+
+BluePrint opens in your browser on the welcome screen. Choose a folder, or paste a repository link such as
+`github.com/you/app`. BluePrint reads the code, without running it, and draws the map.
+
+![The welcome screen: paste a repository link or choose a folder](web/screens/welcome.png)
+
+Just want to look around? Open `web/index.html` in a desktop browser. Four projects are already mapped, with nothing to
+install: Flaskr (the blog app from Flask's tutorial), Flask, Express and Gin.
+
+## 2. Explore the map
 
 This is the first screen you see, called **Universe**. Every folder is a circle, its files and functions are circles
-inside it, and the lines show what uses what. The picture above is all of Flask: 236 files.
+inside it, and the lines show what uses what. This is all of Flask: 236 files.
+
+![The whole Flask project as one map: folders as circles inside circles, with lines to the packages it relies on](web/screens/universe-whole.png)
 
 ### Point at anything to see what it is
 
@@ -40,7 +72,7 @@ above most lines: "If `username` is empty or not set", "Saves the changes in the
 
 ![Inside the login function: its lines, what they use, and what it takes and gives back](web/screens/universe.png)
 
-## Blueprint: the same app in layers
+## 3. See it in layers
 
 The **Blueprint** view stacks the app's files in layers, with the connections between them. An app with screens and data
 gets screens, server and data. A library, like this one, gets front, middle and foundations.
@@ -52,7 +84,7 @@ action and follow it, step by step, from the screen that calls it to the data it
 
 ![An open layer: cards for each file, listing its functions](web/screens/layer.png)
 
-## Features: what people can do
+## 4. See what people can do
 
 **Features** turns a web app into cards, such as create an account, sign in or delete a post. Play one through step by
 step, with the line of code behind each step, or print the whole app on one page.
@@ -61,31 +93,6 @@ step, with the line of code behind each step, or print the whole app on one page
 
 For Flask apps, **Learn this app** also walks through how it starts, how a page reaches the browser, what happens when a
 form is sent, where data is saved and how login protects a page.
-
-## Try it
-
-You need [uv](https://docs.astral.sh/uv/), and git to open a repository link. The engine uses only Python's standard
-library.
-
-```bash
-git clone https://github.com/nfvlogic/BluePrint
-```
-
-```bash
-cd BluePrint
-```
-
-```bash
-uv run python -m blueprint
-```
-
-BluePrint opens in your browser on a welcome screen. Choose a folder, or paste a repository link such as
-`github.com/you/app`, and it maps the app.
-
-![The welcome screen: paste a repository link or choose a folder](web/screens/welcome.png)
-
-Just want to look around? Open `web/index.html` in a desktop browser. Four projects are already mapped, with nothing to
-install: Flaskr (the blog app from Flask's tutorial), Flask, Express and Gin.
 
 ## What it works with
 
