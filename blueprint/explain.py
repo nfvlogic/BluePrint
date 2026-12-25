@@ -482,10 +482,11 @@ class Explainer:
         if ".." in name or not re.fullmatch(r"[\w@./-]+", name):
             return "A package written by others. This project uses it but doesn't include it.", NAME
         described = self.project.root / "node_modules" / name / "package.json"  # installed packages describe themselves
-        if described.is_file() and (found := re.search(r'"description"\s*:\s*"((?:\\.|[^"\\])+)"', described.read_text("utf-8", "replace"))):
+        own = lambda file: file.resolve().is_relative_to(self.project.root)  # noqa: E731  (a link could point anywhere)
+        if described.is_file() and own(described) and (found := re.search(r'"description"\s*:\s*"((?:\\.|[^"\\])+)"', described.read_text("utf-8", "replace"))):
             return summary(found[1]) or found[1], CUSTOM
         for info in self.project.root.glob(f".venv/lib/python*/site-packages/{name.replace('-', '_')}-*.dist-info/METADATA"):
-            if found := re.search(r"^Summary: (.+)$", info.read_text("utf-8", "replace"), re.M):
+            if own(info) and (found := re.search(r"^Summary: (.+)$", info.read_text("utf-8", "replace"), re.M)):
                 return summary(found[1]) or found[1], CUSTOM
         if re.search(r"\.[a-z]{2,}$", name) and "/" not in name and "." in name:
             return "A service on the internet that this project talks to.", NAME

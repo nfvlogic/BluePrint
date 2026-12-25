@@ -6,6 +6,8 @@ computer as its host, and an import also needs the secret that is only written i
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import html
 import json
 import os
@@ -43,7 +45,7 @@ def clone(address: str, into: Path) -> Path:
     folder = into / re.sub(r"\.git$", "", address.rsplit("/", 1)[-1])
     command = ["git", "-c", "core.hooksPath=/dev/null", "-c", "protocol.ext.allow=never", "clone", "--depth", "1", "--quiet", "--", address, str(folder)]
     try:
-        done = subprocess.run(command, env=os.environ | {"GIT_TERMINAL_PROMPT": "0"}, stdin=subprocess.DEVNULL, capture_output=True, timeout=300)
+        done = subprocess.run(command, env=os.environ | {"GIT_TERMINAL_PROMPT": "0", "GIT_LFS_SKIP_SMUDGE": "1"}, stdin=subprocess.DEVNULL, capture_output=True, timeout=300)
     except FileNotFoundError:
         raise ValueError("Git isn't installed, so a repository can't be copied. Choose a folder instead.") from None
     except subprocess.TimeoutExpired:
@@ -83,6 +85,13 @@ def current(page: Path) -> str:
     return alone(data[1]) if data else text
 
 
+def policy(page: str) -> str:
+    """What a page may do. Only the scripts it was sent with may run, and it can't talk to any other computer."""
+    scripts = " ".join(f"'sha256-{base64.b64encode(hashlib.sha256(code.encode()).digest()).decode()}'" for code in re.findall(r"<script>(.*?)</script>", page, re.S))
+    return (f"default-src 'none'; script-src {scripts or chr(39) + 'none' + chr(39)}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+            "connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
+
+
 def welcome(secret: str) -> str:
     made = sorted(PAGES.glob("*.html"), key=lambda p: -p.stat().st_mtime)[:6]
     recent = "".join(f'<a href="/pages/{quote(p.name)}">{html.escape(p.stem)}</a>' for p in made)
@@ -92,17 +101,26 @@ def welcome(secret: str) -> str:
 
 class Handler(BaseHTTPRequestHandler):
     secret = ""
+    timeout = 30  # a request that stops half way is let go
+    server_version, sys_version = "BluePrint", ""
 
     def log_message(self, *args) -> None:
         pass
 
     def send(self, body: str | bytes, kind: str = "text/html; charset=utf-8", status: int = 200) -> None:
+        rules = policy(body if isinstance(body, str) and kind.startswith("text/html") else "")
         body = body.encode() if isinstance(body, str) else body
+        if status == 403:
+            print(f"Refused a request: {self.command} {self.path[:80]!r}", file=sys.stderr)
         self.send_response(status)
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Content-Security-Policy", rules)
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Cross-Origin-Resource-Policy", "same-origin")
         self.end_headers()
         self.wfile.write(body)
 
@@ -111,6 +129,13 @@ class Handler(BaseHTTPRequestHandler):
         return self.headers.get("Host") in (f"127.0.0.1:{port}", f"localhost:{port}")
 
     def do_GET(self) -> None:
+        try:
+            self.get()
+        except Exception as problem:
+            print(f"Showing a page failed: {problem!r}", file=sys.stderr)
+            self.send("Something went wrong.", status=500)
+
+    def get(self) -> None:
         path = unquote(self.path.split("?")[0])
         if not self.local():
             self.send("Not allowed.", status=403)
@@ -132,7 +157,7 @@ class Handler(BaseHTTPRequestHandler):
         if not _busy.acquire(blocking=False):
             return answer(409, error="Another app is still being mapped.")
         try:
-            asked = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length", 0)), 10_000)) or b"{}")
+            asked = json.loads(self.rfile.read(max(0, min(int(self.headers.get("Content-Length", 0)), 10_000))) or b"{}")
             if self.path == "/choose":
                 return answer(folder=chosen())
             if self.path != "/import":

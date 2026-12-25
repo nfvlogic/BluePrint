@@ -35,8 +35,9 @@ _ENV = {"GIT_OPTIONAL_LOCKS": "0", "GIT_NO_LAZY_FETCH": "1", "GIT_TERMINAL_PROMP
 CODE = tuple(".py .js .jsx .mjs .cjs .ts .tsx .vue .svelte .go .rs .java .kt .swift .c .h .cc .cpp .hpp "
              ".m .cs .rb .php .scala .dart .lua .ex .exs".split())
 COPIED = re.compile(r"(^|/)(node_modules|vendor|third_party|bower_components|dist|\.next|target)/|\.min\.\w+$|\.pb\.go$")
-SECRET = re.compile(r"(^|/)(\.env(?!\.(example|sample|template))[^/]*|\.netrc|\.pgpass|id_(rsa|dsa|ecdsa|ed25519)[^/]*|credentials[^/]*|"
-                    r"secrets?\.\w+|[^/]*\.(pem|key|p12|pfx|keystore|jks))$", re.I)
+SECRET = re.compile(r"(^|/)(\.env(?!\.(example|sample|template))[^/]*|(?!(example|sample|template)\.env$)[^/]*\.env|\.netrc|_netrc|\.pgpass|"
+                    r"\.npmrc|\.pypirc|\.htpasswd|\.git-credentials|id_(rsa|dsa|ecdsa|ed25519)[^/]*|credentials[^/]*|secrets?\.\w+|"
+                    r"service[-_]?account[^/]*\.json|[^/]*\.(pem|key|p12|pfx|keystore|jks|tfvars|tfstate)(\.backup)?)$", re.I)
 _TEST = re.compile(r"(^|/)(tests?|testdata|specs?|__tests__|e2e)/|(^|/)(test_[^/]*|conftest\.py|tests\.py)$|"
                    r"[._-]test(-d)?\.\w+$|[._-]spec\.(rb|[cm]?[jt]sx?)$")
 _LEAVE = {".git", ".hg", ".svn", ".venv", "venv", "node_modules", "__pycache__", ".idea", ".vscode", ".tox", ".next", "site-packages"}
@@ -87,14 +88,17 @@ def listing(root: Path) -> list[str]:
         for folder, inner, files in os.walk(root):
             inner[:] = [d for d in inner if d not in _LEAVE]
             names += [os.path.relpath(os.path.join(folder, f), root).replace(os.sep, "/") for f in files if f != ".DS_Store"]
-    # A link could point anywhere on the computer, so links are left out.
-    return sorted({n for n in names if (root / n).is_file() and not (root / n).is_symlink()})
+    # A link could point anywhere on the computer, so links are left out, and so is anything reached through one.
+    return sorted({n for n in names if (root / n).is_file() and not (root / n).is_symlink() and (root / n).resolve().is_relative_to(root)})
 
 
 def text_of(path: Path) -> str | None:
-    if path.stat().st_size > _MAX_BYTES:
+    try:
+        if path.stat().st_size > _MAX_BYTES:
+            return None
+        data = path.read_bytes()
+    except OSError:  # a file this account may not read
         return None
-    data = path.read_bytes()
     return None if b"\0" in data[:8000] else data.decode("utf-8-sig", "replace").replace("\r\n", "\n").replace("\r", "\n")
 
 
