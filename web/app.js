@@ -1019,6 +1019,7 @@ new ResizeObserver(() => {
 ({ width: W, height: H } = $("film").getBoundingClientRect());
 canvas.width = W * devicePixelRatio; canvas.height = H * devicePixelRatio;
 $("still").hidden = calm;
+$("home").hidden = !location.pathname.startsWith("/pages/");  // only when the app is serving this page
 $("still").addEventListener("click", () => { still = !still; $("still").textContent = still ? "Move again" : "Hold still"; tick(); });
 addEventListener("hashchange", arrive);
 arrive(true);

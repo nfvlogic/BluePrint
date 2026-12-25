@@ -7,7 +7,7 @@
 
 ![BluePrint showing what a login function gives back, changes and uses, step by step](web/preview.png)
 
-Open `web/index.html` in a desktop browser. There is nothing to install.
+Open `web/index.html` in a desktop browser to try the examples. There is nothing to install.
 
 - **Open anything.** Go from a folder to a file to a single function. Each one says in plain words what it does,
   and explains the technical terms it uses.
@@ -38,16 +38,23 @@ Flask, Express and Gin themselves.
 
 You need [uv](https://docs.astral.sh/uv/). The engine itself uses only Python's standard library.
 
-On a Mac, double-click `Open an app.command` and pick the folder of any app. Or use the terminal:
+On a Mac, double-click `Open an app.command`. Or use the terminal:
+
+```bash
+uv run python -m blueprint
+```
+
+BluePrint opens in your browser on a welcome screen. Choose a folder, or paste a repository link such as
+`github.com/you/app`, and it maps the app. You can also name a folder directly:
 
 ```bash
 uv run python -m blueprint path/to/your/project
 ```
 
-It makes one page for that app, `pages/<name>.html`, and opens it. After you change the app, do it again to refresh the
-page. You can give it several folders at once to see them on one page. It works on your computer only: nothing is sent
-anywhere, nothing in your project is changed, and none of its code is run. The page holds the app's source code, so only
-share it if you would share the code.
+Each app gets its own page, `pages/<name>.html`. After you change the app, map it again to refresh the page. It all
+happens on your computer: nothing is sent anywhere, nothing in your project is changed, and none of its code is run. A
+repository link is copied with git to a temporary folder, which is deleted once the map is made. The page holds the
+app's source code, so only share it if you would share the code.
 
 ## Where the explanations come from
 
@@ -75,6 +82,7 @@ Every connection says how sure it is:
 | `blueprint/phrases.py`, `words.py`, `known.py` | Turns types, conditions and names into plain English |
 | `blueprint/explain.py` | Puts each part into words, and picks its examples from the tests |
 | `blueprint/page.py` | Writes a page for each app, or `web/data.js` for the four examples (`--output web/data.js`) |
+| `blueprint/serve.py` | The welcome screen's small server: imports a folder or a repository, on this computer only |
 | `web/app.js` | The map and the panel, in plain JavaScript on one canvas |
 | `web/layers.js` | The Blueprint view: which layer each part stands on, drawn as SVG |
 

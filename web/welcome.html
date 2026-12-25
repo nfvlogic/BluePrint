@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BluePrint: open an app</title>
+<link rel="icon" href="/logo.png">
+<link rel="stylesheet" href="/style.css">
+<style>
+body { display: grid; grid-template: minmax(0, 1fr) / minmax(460px, 1fr) minmax(0, 1.15fr); align-items: center; min-height: 100dvh; height: auto; background: radial-gradient(circle at 72% 45%, #0c1d36, var(--film) 62%); }
+.ask { padding: 48px 0 48px clamp(32px, 7vw, 110px); max-width: 640px; }
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand img { width: 52px; height: 52px; }
+.brand h1 { font-size: 22px; letter-spacing: .3em; }
+h2 { font-size: clamp(30px, 3.2vw, 44px); line-height: 1.15; letter-spacing: -.01em; margin: 34px 0 12px; }
+.lead { color: var(--dim); font-size: 16px; max-width: 440px; }
+form { display: flex; gap: 8px; margin-top: 28px; }
+input { flex: 1; min-width: 0; padding: 13px 15px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); font: inherit; }
+input:focus { border-color: var(--blue); outline: 0; }
+.ask button { padding: 12px 20px; border-radius: 10px; font-weight: 600; white-space: nowrap; }
+.go { background: var(--blue); color: #fff; }
+.go:hover { background: #2563eb; }
+.ask .choose { margin-top: 10px; width: 100%; text-align: center; border: 1px dashed #33435e; }
+.ask .choose:hover { border-color: var(--blue); background: var(--panel); }
+#error { color: var(--uses); margin-top: 12px; min-height: 21px; }
+.ask p small { display: block; color: var(--dim); font-size: 12.5px; margin-bottom: 6px; }
+.ask p a { display: inline-block; margin: 0 8px 8px 0; padding: 5px 12px; border: 1px solid var(--line); border-radius: 99px; text-decoration: none; }
+.ask p a:hover { border-color: var(--blue); }
+.note { color: var(--dim); font-size: 12.5px; margin-top: 18px; }
+.art { align-self: stretch; min-height: 0; display: grid; place-items: center; overflow: hidden; }
+.art img { width: min(100%, 92vh); mix-blend-mode: lighten; -webkit-mask-image: radial-gradient(closest-side, #000 70%, transparent); mask-image: radial-gradient(closest-side, #000 70%, transparent); }
+#mapping { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 16px; background: rgba(11, 15, 23, .94); text-align: center; padding: 20px; }
+#mapping img { width: 96px; height: 96px; }
+#mapping b { font-size: 18px; }
+#mapping span { color: var(--dim); font: 13px var(--code); overflow-wrap: anywhere; max-width: 560px; }
+@media (prefers-reduced-motion: no-preference) {
+  .art img, #mapping img { animation: float 9s ease-in-out infinite alternate; }
+  #mapping img { animation-duration: 2.4s; }
+}
+@keyframes float { from { transform: translateY(-5px); } to { transform: translateY(5px); } }
+</style>
+</head>
+<body>
+<main class="ask" style="display:block">
+  <div class="brand"><img src="/logo.png" alt=""><h1>BLUEPRINT</h1></div>
+  <h2>Understand software.<br>Beyond the code.</h2>
+  <p class="lead">Open a folder or a repository. BluePrint reads it and draws a map of your app.</p>
+  <form id="open">
+    <input id="source" aria-label="Repository link or folder path" placeholder="github.com/you/app  or  a folder path" autocomplete="off" spellcheck="false" required>
+    <button class="go">Map it</button>
+  </form>
+  <button type="button" class="choose" id="choose">Choose a folder…</button>
+  <p id="error" role="alert"></p>
+  {recent}
+  <p class="note">The map is made on your computer. Nothing is sent anywhere, and none of the app's code is run.</p>
+</main>
+<div class="art"><img src="/welcome.jpg" alt=""></div>
+<div id="mapping" role="status" hidden><img src="/logo.png" alt=""><b>Mapping your app…</b><span id="what"></span></div>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+async function ask(path, body) {
+  const reply = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "X-BluePrint": "{secret}" }, body: JSON.stringify(body) })
+    .catch(() => null);
+  if (!reply) throw new Error("BluePrint has stopped. Open it again.");
+  const said = await reply.json();
+  if (!reply.ok) throw new Error(said.error);
+  return said;
+}
+async function map(source) {
+  $("error").textContent = "";
+  $("what").textContent = source;
+  $("mapping").hidden = false;
+  try { location.href = (await ask("/import", { source })).page; }
+  catch (problem) { $("mapping").hidden = true; $("error").textContent = problem.message; }
+}
+$("open").addEventListener("submit", (e) => { e.preventDefault(); map($("source").value.trim()); });
+$("choose").addEventListener("click", async () => {
+  $("error").textContent = "";
+  try { const { folder } = await ask("/choose", {}); if (folder) map(folder); }
+  catch (problem) { $("error").textContent = problem.message; }
+});
+addEventListener("pageshow", () => { $("mapping").hidden = true; });  // coming back with the Back button
+</script>
+</body>
+</html>

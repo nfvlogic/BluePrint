@@ -18,6 +18,8 @@ from .model import Symbol, SymbolKind
 from .project import COPIED, Project, is_side, is_test, load
 
 SOURCES = [AUTHORS, NAME, LINKS, CUSTOM, NONE]
+WEB = Path(__file__).parent.parent / "web"
+PAGES = WEB.parent / "pages"  # one page for each app that was mapped
 _LINES = 100  # how much of a page of text to show; code is always shown whole
 
 
@@ -174,10 +176,9 @@ class Page:
 
 def alone(data: str) -> str:
     """The page and everything it needs in one file, so that every app can have a page of its own."""
-    web = Path(__file__).parent.parent / "web"
-    read = lambda name: (web / name).read_text("utf-8")  # noqa: E731
+    read = lambda name: (WEB / name).read_text("utf-8")  # noqa: E731
     page = read("index.html").replace('<link rel="stylesheet" href="style.css">', f"<style>\n{read('style.css')}</style>")
-    logo = "data:image/png;base64," + base64.b64encode((web / "logo.png").read_bytes()).decode()
+    logo = "data:image/png;base64," + base64.b64encode((WEB / "logo.png").read_bytes()).decode()
     page = page.replace('"logo.png"', f'"{logo}"')
     page = page.replace('<script src="data.js"></script>', f"<script>{data}</script>")
     for name in ("layers.js", "app.js"):
@@ -185,28 +186,49 @@ def alone(data: str) -> str:
     return page
 
 
-def main() -> None:
-    options = argparse.ArgumentParser(prog="blueprint", description="Explains a project: what every folder, file and function does, and how they connect.")
-    options.add_argument("projects", nargs="+", type=Path, help="folders to read")
-    options.add_argument("--output", type=Path, help="write only the data for web/index.html, to this file")
-    asked = options.parse_args()
+def mapped(roots: list[Path]) -> tuple[str, list[dict]]:
+    """Read the folders, and give back the data the page draws."""
     pages = []
-    for root in asked.projects:
+    for root in roots:
         if not root.is_dir():
-            sys.exit(f"{root} is not a folder.")
+            raise ValueError(f"{root} is not a folder.")
         project = load(root)
         if not project.files:
-            sys.exit(f"{root} has no files to explain.")
+            raise ValueError(f"{root.name} has no files to explain.")
         page = Page(project).build()
         pages.append(page)
         print(f"{project.name}: {count(len(project.files), 'file')}, {count(len(project.symbols), 'part')}, {count(len(page['links']), 'connection')}")
     data = json.dumps({"projects": pages, "words": WORDS}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/").replace("<!--", "\\u003c!--").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
-    data = f"window.BLUEPRINT={data};\n"
-    if asked.output:
-        asked.output.write_text(data, "utf-8")
-        return
-    page = Path(__file__).parent.parent / "pages" / (re.sub(r"[^\w.-]+", "-", "+".join(p["name"] for p in pages))[:80] + ".html")
+    return f"window.BLUEPRINT={data};\n", pages
+
+
+def write(roots: list[Path]) -> tuple[Path, list[dict]]:
+    """Map the folders into one page of their own."""
+    data, pages = mapped(roots)
+    page = PAGES / (re.sub(r"[^\w.-]+", "-", "+".join(p["name"] for p in pages))[:80] + ".html")
     page.parent.mkdir(exist_ok=True)
     page.write_text(alone(data), "utf-8")
+    return page, pages
+
+
+def main() -> None:
+    options = argparse.ArgumentParser(prog="blueprint", description="Explains a project: what every folder, file and function does, and how they connect.")
+    options.add_argument("projects", nargs="*", type=Path, help="folders to read; without any, the app opens and asks")
+    options.add_argument("--output", type=Path, help="write only the data for web/index.html, to this file")
+    options.add_argument("--no-open", action="store_true", help="don't open the browser")
+    asked = options.parse_args()
+    if not asked.projects:
+        if asked.output:
+            options.error("--output needs a folder to read")
+        from .serve import serve
+        return serve(not asked.no_open)
+    try:
+        if asked.output:
+            asked.output.write_text(mapped(asked.projects)[0], "utf-8")
+            return
+        page, _ = write(asked.projects)
+    except ValueError as problem:
+        sys.exit(str(problem))
     print(f"Its page: {page}")
-    webbrowser.open(page.as_uri())
+    if not asked.no_open:
+        webbrowser.open(page.as_uri())

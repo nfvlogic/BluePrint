@@ -165,3 +165,5 @@ summary:hover { color: var(--ink); }
 #follow button:disabled { opacity: .4; cursor: default; }
 #layers .card .badge, #layers .card:hover .badge, #layers .card.on .badge { fill: var(--ink); stroke: none; }
 #layers .card .number { fill: var(--film); font: 700 14px var(--code); }
+#home { padding: 5px 12px; border: 1px solid var(--line); border-radius: 8px; text-decoration: none; margin-right: 6px; }
+#home:hover { border-color: var(--blue); }
