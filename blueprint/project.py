@@ -260,6 +260,6 @@ def load(root: Path) -> Project:
             meta, _, path = entry.partition("\t")
             if path in texts:  # only files that are exactly as published, so line numbers always match
                 data = (root / path).read_bytes()
-                if hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest() == meta.split()[2]:
+                if hashlib.sha1(b"blob %d\0" % len(data) + data, usedforsecurity=False).hexdigest() == meta.split()[2]:
                     project.online.add(path)
     return project

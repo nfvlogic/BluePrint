@@ -255,7 +255,7 @@ summary:hover { color: var(--ink); }
 .why ul { margin: 0 0 8px; padding-left: 18px; }
 .why li { margin-bottom: 6px; }
 
-/* "What it does": the features in everyday words, over the map */
+/* "Features": the features in everyday words, over the map */
 #overview { position: absolute; inset: 0; z-index: 5; overflow-y: auto; padding: 26px 24px 48px; background: var(--film); }
 #overview article { max-width: 640px; margin: 0 auto; }
 #overview h2 { font-size: 26px; }
@@ -265,14 +265,55 @@ summary:hover { color: var(--ink); }
 #overview p, #overview small { color: var(--dim); }
 #overview .what { color: var(--ink); }
 #overview .bar { display: flex; justify-content: flex-end; gap: 8px; }
-#overview .bar button, .feature > button { padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--panel); font-size: 13px; }
-#overview .bar button.main { background: var(--blue); border-color: var(--blue); }
-.feature { margin-bottom: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 0 16px; }
-.feature[open] { padding-bottom: 14px; }
-#overview .feature summary { padding: 12px 0; color: var(--ink); font-size: 15px; }
-.feature summary em { font-style: normal; font-size: 12px; color: var(--uses); margin-left: 10px; }
-.feature ol { margin: 0 0 12px; padding-left: 20px; line-height: 1.6; }
-.feature > small { display: block; margin-top: 10px; font-size: 12px; }
+#overview .bar button, .controls button, .ways button { padding: 7px 14px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--panel); font-size: 13px; }
+#overview button.main, .ways button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); }
+#overview button:disabled { opacity: .35; cursor: default; }
+#views svg { width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+#overview svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 8px 0; }
+.tile { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px; text-align: left; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.tile svg { color: var(--used); }
+.tile b { line-height: 1.3; }
+#overview .tile small { font-size: 12px; line-height: 1.4; }
+.tile:hover { border-color: var(--used); background: var(--raised); }
+.stage { text-align: center; }
+.stage button { text-align: center; }
+.stage > .quiet { display: block; }
+#overview .quiet { color: var(--used); font-size: 13px; }
+.title { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 18px 0; }
+.title svg { color: var(--used); }
+#overview .title svg { width: 30px; height: 30px; }
+.ways { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.road { position: relative; display: grid; grid-template-columns: repeat(var(--stops), 1fr); margin: 24px 0 20px; }
+.road::before { content: ""; position: absolute; top: 27px; left: calc(50% / var(--stops)); right: calc(50% / var(--stops)); height: 2px; background: var(--line); }
+.road > i { position: absolute; z-index: 2; top: -5px; left: calc(100% / var(--stops) * (var(--here) + .5) - 5px); width: 10px; height: 10px; border-radius: 50%; background: var(--uses); }
+.road div { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--dim); font-size: 12.5px; }
+.road div svg { width: 56px; height: 56px; padding: 15px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+#overview .road div svg { width: 56px; height: 56px; }
+.road div.on { color: var(--ink); }
+.road div.on svg { border-color: var(--used); background: var(--raised); color: var(--used); }
+.now { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; min-height: 150px; padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.now svg { color: var(--uses); }
+#overview .now p { color: var(--ink); font-size: 18px; line-height: 1.5; }
+.steps-row, .stage .steps { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
+.stage .steps button { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); color: var(--dim); font-size: 12px; }
+.stage .steps button.done { border-color: var(--used); color: var(--used); }
+.stage .steps button.on { background: var(--blue); border-color: var(--blue); color: var(--ink); }
+.controls { display: flex; justify-content: center; gap: 8px; }
+.controls .main { min-width: 120px; }
+.under { margin-top: 18px; }
+.under small { display: block; margin-top: 6px; font-size: 12px; }
+.places li svg { color: var(--used); margin-bottom: 6px; }
+.group { margin-bottom: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 0 14px; }
+.group[open] { padding-bottom: 12px; }
+#overview .group summary { color: var(--ink); padding: 11px 0; }
+.group summary small { margin-left: 10px; }
+@media (prefers-reduced-motion: no-preference) {
+  .road > i { transition: left .6s ease; }
+  .tile, .road div svg { transition: border-color .2s, background .2s; }
+  .now > * { animation: told .35s ease both; }
+  @keyframes told { from { opacity: 0; transform: translateY(6px); } }
+}
 .behind { margin-top: 14px; }
 .clicks { list-style: none; padding: 0; margin: 0 0 8px; }
 .clicks li { margin-bottom: 6px; }
@@ -301,6 +342,37 @@ summary:hover { color: var(--ink); }
   #overview h3 { margin: 12px 0 5px; }
   #overview h4 { margin: 6px 0 2px; }
   .places li { padding: 6px 10px; }
+  .places li svg { display: none; }
   .kept li, .clicks li, .can li { margin: 0 !important; line-height: 1.45; }
   .sheet .foot { margin-top: 10px; }
 }
+
+/* "Security": the findings, by OWASP area */
+#secure { position: absolute; inset: 0; z-index: 5; overflow-y: auto; padding: 26px 24px 48px; background: var(--film); }
+#secure article { max-width: 700px; margin: 0 auto; }
+#secure h2 { font-size: 26px; }
+#secure p { color: var(--dim); margin-top: 8px; }
+#secure p b { color: var(--ink); }
+#secure .what { color: var(--ink); font-size: 17px; }
+.totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0; }
+.total { padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); text-align: left; }
+.total b { display: block; font-size: 26px; }
+.total span { color: var(--dim); font-size: 13px; }
+.total[aria-pressed="true"] { border-color: var(--used); background: var(--raised); }
+.total.high b, #secure em.high { color: #f87171; }
+.total.medium b, #secure em.medium { color: var(--uses); }
+.total.low b, #secure em.low { color: var(--used); }
+#secure em { font-style: normal; font-size: 12px; }
+#secure em.none { color: var(--dim); }
+.area { margin-bottom: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.area > button { display: flex; align-items: baseline; gap: 12px; width: 100%; padding: 13px 16px; text-align: left; }
+.area > button i { font: 600 12px var(--code); color: var(--dim); }
+.area > button b { flex: 1; }
+.area > div { padding: 0 16px 14px; }
+.finding { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.finding h4 { font-size: 14.5px; }
+.finding h4 em { display: inline-block; margin-right: 10px; }
+.finding ul { list-style: none; padding: 0; margin: 10px 0 0; }
+.finding li { margin-bottom: 8px; }
+.finding li button { color: var(--used); font: 12.5px var(--code); text-align: left; overflow-wrap: anywhere; }
+.finding li code { display: block; margin-top: 3px; padding: 6px 10px; border-radius: 6px; background: var(--film); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }

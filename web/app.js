@@ -965,7 +965,7 @@ function open(jump, here) {
   $("story").className = "fresh";
   if (lesson >= 0 && lessons()[lesson].part === at) teach(); else story(at);
   guide(); look(at, jump, here);
-  stack(); overview();
+  stack(); overview(); secure();
 }
 
 document.addEventListener("click", (e) => {

@@ -15,13 +15,24 @@ browser. There is nothing to install.
 
 ![The welcome screen: paste a repository link or choose a folder](web/screens/welcome.png)
 
-## What it does: the app in everyday words
+## Features: the app in everyday words
 
-**What it does** lists what people can do in a web app, such as create an account, sign in or delete a post. Open one
-to follow it step by step, then go to the code. **One-page summary** puts the whole app on one sheet to print or save as
+**Features** shows what people can do in a web app as cards, such as create an account, sign in or delete a post. Pick
+one and play it through step by step, from your click to what you see, then go to the code. **One-page summary** puts the whole app on one sheet to print or save as
 a PDF. Features are recognised where the code answers a web address. An app that runs wholly in the browser, such as a game,
 shows the buttons on its pages and what its authors say each part is for. A library shows neither, and unusual code can
 be missed or named oddly.
+
+## Security: a quick check while the map is made
+
+**Security** sorts what a quick read of the code turned up into the ten areas of the
+[OWASP Top 10 (2025)](https://owasp.org/Top10/2025/). Each finding says how serious it is, why it matters and how to fix
+it, and jumps to the line. It looks for things such as database commands glued together from text, keys written in the
+code, debug mode left on, unsafe ways of loading data and actions with no sign-in check.
+
+It is a first look, not an audit. It can't show that an app is secure: it misses things, and some of what it points at
+will be fine. It reads Python most closely and checks JavaScript, web pages and settings line by line. Known holes in
+packages aren't looked up, because nothing is sent anywhere. A map you share carries its findings with it.
 
 ## Universe: every part, down to the line
 
@@ -116,7 +127,9 @@ Every connection says how sure it is:
 | `blueprint/page.py` | Writes a page for each app, or `web/data.js` for the four examples (`--output web/data.js`) |
 | `blueprint/serve.py` | The welcome screen's small server: imports a folder or a repository, on this computer only |
 | `web/app.js` | The map and the panel, in plain JavaScript on one canvas |
-| `web/overview.js` | "What it does": the features in everyday words, and the one-page summary |
+| `web/overview.js` | "Features": the features in everyday words, and the one-page summary |
+| `blueprint/security.py` | The quick security check, sorted by the OWASP Top 10 |
+| `web/security.js` | The Security view |
 | `web/learn.js` | "Learn this app": the five-stop path through a Flask app |
 | `web/layers.js` | The Blueprint view: which layer each part stands on, drawn as SVG |
 | `web/dive.js` | Zooming and dragging in the Blueprint view, and opening a layer into its files and functions |

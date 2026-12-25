@@ -265,6 +265,8 @@ function showView(name) {
   $("follow").hidden = !flat;
   $("overview").hidden = name !== "overview";
   overview();
+  $("secure").hidden = name !== "secure";
+  secure();
   if (flat) { $("layers").project = null; opened = null; cam = null; }
   document.querySelectorAll("#views button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.view === name));
   $("hint").hidden = true;
