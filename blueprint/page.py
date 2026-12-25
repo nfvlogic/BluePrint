@@ -208,6 +208,7 @@ def write(roots: list[Path]) -> tuple[Path, list[dict]]:
     data, pages = mapped(roots)
     page = PAGES / (re.sub(r"[^\w.-]+", "-", "+".join(p["name"] for p in pages))[:80] + ".html")
     page.parent.mkdir(exist_ok=True)
+    page.unlink(missing_ok=True)  # a Mac keeps the old capitals of a name, and the address has to match them
     page.write_text(alone(data), "utf-8")
     return page, pages
 
