@@ -3,40 +3,64 @@
   <img src="web/logo-light.png" alt="BluePrint. Understand software. Beyond the code.">
 </picture>
 
-**Understand any app, even if you don't code.** BluePrint reads an app's code and turns it into a map you can walk
+**Understand any app, even if you don't code.** BluePrint reads an app's code and draws it as a map you can fly
 through, with plain words beside every part. There is no AI in it, and none of the app's code is run.
 
-## Universe: your whole app as one map
+`flask` `python` `javascript` `code-visualization` `developer-tools` `learning`
 
-Every folder is a circle, with its files and functions inside it, and lines show what uses what. This is the first
-screen you see.
+![The whole Flask project as one map: folders as circles inside circles, with lines to the packages it relies on](web/screens/universe-whole.png)
 
-![The whole Flask project as circles inside circles, with lines out to the packages it relies on](web/screens/universe-whole.png)
+## The map: your whole app at once
 
-**Click any circle to fly into it.** Here is the folder that holds Flask itself: what uses it is on the left, what it
-uses is on the right.
+This is the first screen you see, called **Universe**. Every folder is a circle, its files and functions are circles
+inside it, and the lines show what uses what. The picture above is all of Flask: 236 files.
 
-![Inside the src/flask folder: its files, with what uses them and what they use](web/screens/universe-folder.png)
+### Point at anything to see what it is
 
-**Keep going.** A large file opens into every function it holds.
+Its connections light up, and a short note says what it is for, in its authors' words where they wrote some.
 
-![Inside app.py: the Flask class and all of its functions](web/screens/universe-file.png)
+![Pointing at a file: its connections light up and a note says what it does](web/screens/universe-folder.png)
 
-**Follow the connections.** One file of a blog app, and every page, table and package it touches.
+### Click to fly inside
+
+A large file opens into every function it holds, with what uses it on the left and what it uses on the right.
+
+![Inside app.py: the Flask class with all of its functions](web/screens/universe-file.png)
+
+### Follow the connections
+
+One file of a small blog app, and every page, table and package it touches.
 
 ![Inside blog.py: its functions, joined to pages, tables and other files](web/screens/universe-links.png)
 
-**All the way down to one function.** What it takes, gives back and changes, in plain words, and its lines joined to
-what they use.
+### Go all the way down to one function
 
-![Inside the login function: its lines as bars, numbered connections, and what it takes and gives back](web/screens/universe.png)
+What it takes, gives back and changes, in plain words. Keep going and you read the real code, with a plain sentence
+above most lines: "If `username` is empty or not set", "Saves the changes in the database".
 
-- **Open anything.** Go from a folder to a file to a single function. Each says in plain words what it does, and
-  explains the technical terms it uses.
-- **Read it line by line.** Go into a function and you get the real code, with a plain sentence above most lines:
-  "If `username` is empty or not set", "Saves the changes in the database".
-- **Follow the connections.** What uses a part is on the left, what it uses is on the right.
-- **Take the tour.** A few stops that show where the real work happens.
+![Inside the login function: its lines, what they use, and what it takes and gives back](web/screens/universe.png)
+
+## Blueprint: the same app in layers
+
+The **Blueprint** view stacks the app's files in layers, with the connections between them. An app with screens and data
+gets screens, server and data. A library, like this one, gets front, middle and foundations.
+
+![Flask as three stacked layers, with the number of links between them](web/screens/blueprint.png)
+
+**Open a layer** and every file is there, grouped by folder, with each function and what it does. You can also pick an
+action and follow it, step by step, from the screen that calls it to the data it works with.
+
+![An open layer: cards for each file, listing its functions](web/screens/layer.png)
+
+## Features: what people can do
+
+**Features** turns a web app into cards, such as create an account, sign in or delete a post. Play one through step by
+step, with the line of code behind each step, or print the whole app on one page.
+
+![Features: cards such as Create an account, Sign in and Delete a post](web/screens/features.png)
+
+For Flask apps, **Learn this app** also walks through how it starts, how a page reaches the browser, what happens when a
+form is sent, where data is saved and how login protects a page.
 
 ## Try it
 
@@ -62,34 +86,6 @@ BluePrint opens in your browser on a welcome screen. Choose a folder, or paste a
 
 Just want to look around? Open `web/index.html` in a desktop browser. Four projects are already mapped, with nothing to
 install: Flaskr (the blog app from Flask's tutorial), Flask, Express and Gin.
-
-## Start high up: what can you do in this app?
-
-**Features** shows what people can do as cards, each with a line saying what happens.
-
-![Features: cards such as Create an account, Sign in and Delete a post](web/screens/features.png)
-
-Pick one and play it through, from your click to what you see. Every step is explained in everyday words, with the line
-of code it was read from. **One-page summary** puts the whole app on one sheet to print or save as a PDF.
-
-![The Sign in story: step 3, checking the password, with its line of code](web/screens/story.png)
-
-## See the app in layers
-
-![The Blueprint view: the Flaskr example in three layers, Screens, Server and Data](web/screens/blueprint.png)
-
-![An open layer: every file of the server, each with its functions](web/screens/layer.png)
-
-**Blueprint** stacks screens, server and data, with the connections between them. Scroll into a layer to open it into
-its files, or pick an action and step through it from the screen that calls it to the data it works with.
-
-## Learn a Flask app
-
-![Stop 3 of "Learn this app": a form, and the code that receives it](web/screens/learn.png)
-
-**Learn this app** walks through a Flask app in up to five stops using its own code: how it starts, how a page reaches
-the browser, what happens when a form is sent, where data is saved and how login protects a page. It looks for common
-names such as `create_app` and `login_required`, so an app written differently may get fewer stops.
 
 ## What it works with
 
