@@ -27,7 +27,7 @@ from .page import PAGES, WEB, alone, write
 from .project import SECRET, git, listing
 
 PORT = 8421
-_REPOSITORY = re.compile(r"^(?:https://)?((?:github\.com|gitlab\.com|bitbucket\.org|codeberg\.org)/[\w.~/-]+?|[\w.-]+\.\w+/[\w.~/-]+?\.git)/?$")
+_REPOSITORY = re.compile(r"^([\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}(?::\d+)?)/([\w.~%/-]+)$")  # a web address: a host, then a path
 _FILES = {"/logo.png": "image/png", "/logo-light.png": "image/png", "/welcome.jpg": "image/jpeg", "/style.css": "text/css; charset=utf-8"}
 _CHOOSE = 'POSIX path of (choose folder with prompt "Which app do you want to explore?")'
 _busy = threading.Lock()  # one app is mapped at a time
@@ -35,11 +35,21 @@ _busy = threading.Lock()  # one app is mapped at a time
 
 def repository(source: str) -> str | None:
     """The web address of a repository, or nothing when this is not one."""
-    found = _REPOSITORY.match(source.strip())
-    if not found or ".." in found[1]:
+    text = source.strip().strip("'\"")
+    text = re.sub(r"^(?:ssh://)?git@([\w.-]+)[:/]", r"\1/", text)  # the SSH form of an address, read over https instead
+    text = re.sub(r"^(?:https?://)?(?:www\.)?", "", re.split(r"[?#]", text)[0]).rstrip("/")
+    found = _REPOSITORY.match(text)
+    if not found or ".." in text:
         return None
-    address = re.sub(r"^(github\.com/[^/]+/[^/]+)/(?:tree|blob)/.*", r"\1", found[1])  # a link to a page inside it
-    return "https://" + address
+    host, path = found[1], found[2]
+    parts = path.split("/")
+    if len(parts) < 2 and not path.endswith(".git"):
+        return None
+    if host in ("github.com", "bitbucket.org", "codeberg.org"):
+        path = "/".join(parts[:2])  # a link to a page inside it: the repository is the first two names
+    else:
+        path = path.split("/-/")[0]  # the same, the way GitLab writes it
+    return f"https://{host}/{path}"
 
 
 def clone(address: str, into: Path) -> Path:
@@ -104,7 +114,8 @@ def remember(stamp: str, name: str) -> None:
 def mapped(source: str) -> str:
     """Map a folder or a repository, and say where its page is."""
     with tempfile.TemporaryDirectory() as room:
-        if address := repository(source):
+        typed = Path(source.strip().strip("'\"")).expanduser()
+        if not typed.is_dir() and (address := repository(source)):  # a folder that is really there wins
             root = clone(address, Path(room))
         else:
             root = Path(source.strip().strip("'\"")).expanduser()
