@@ -68,6 +68,7 @@ class Project:
     routes: dict[str, list[str]] = field(default_factory=dict)  # function -> the web addresses it answers
     outside: dict[str, list[tuple[str, int]]] = field(default_factory=lambda: defaultdict(list))  # package or address -> where it is used
     addresses: set[str] = field(default_factory=set)  # the outside names that are web addresses
+    stories: dict[str, dict] = field(default_factory=dict)  # function that answers an address -> what a person meets there
     url: str = ""  # where the same files can be read online
     online: set[str] = field(default_factory=set)
 

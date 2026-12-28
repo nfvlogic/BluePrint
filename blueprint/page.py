@@ -164,7 +164,13 @@ class Page:
                 self.add("outside:" + name, outside, "address" if name in project.addresses else "package", name, self.explain.outside(name), test=aside[name])
         links, rules = self.links()
         code = [s for s in project.symbols.values() if s.id in self.at]
+        stories = {}
+        for key, story in project.stories.items():
+            if key in self.at and story["work"] in self.at:
+                stories[self.at[key]] = story | {"work": self.at[story["work"]], "file": self.at.get(story["file"], -1) if story["file"] else -1,
+                                                 "does": [[verb, thing, line, self.at[part]] for verb, thing, line, part in story["does"] if part in self.at]}
         return {
+            "stories": stories,
             "name": project.name, "url": project.url, "parts": self.parts, "links": links, "rules": rules, "tour": self.tour(),
             "text": {self.at[p]: self.shown(p) for p in project.texts if p in self.at},
             "facts": {self.at[s.id]: facts for s in code if (facts := self.explain.facts(s))},

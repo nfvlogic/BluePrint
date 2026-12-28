@@ -20,6 +20,7 @@ from .collector import dotted
 from .generic import JS, comment_above
 from .model import Confidence, Edge, EdgeKind, Evidence, Symbol, SymbolKind
 from .phrases import joined, split
+from .stories import read
 
 PAGES = (".html", ".htm", ".jinja", ".jinja2", ".j2")
 _HOME = {"pyproject.toml", "setup.py", "requirements.txt", "Pipfile", "package.json"}
@@ -394,7 +395,9 @@ def join(project, is_test, is_side, holder) -> None:
     app = App(project, is_test, is_side, holder)
     app.read_routes()
     app.read_models()
+    stories = read(app)
     app.read_links()
     app.read_makers()
     app.tell()
     app.read_tables()
+    project.stories = stories.tell()

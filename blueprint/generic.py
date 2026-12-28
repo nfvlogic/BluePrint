@@ -37,7 +37,9 @@ _ASSIGNED = re.compile(
 _METHOD = re.compile(r"^[ \t]*(?P<words>(?:[\w$<>\[\],.?*&@:~]+[ \t]+)*?)(?P<name>[\w$~#]+)[ \t]*(?P<paren>\()", re.M)
 _VALUE = re.compile(rf"^{_KINDS}(?:(?:const|let|var|val|static)[ \t]+(?:mut[ \t]+)?|(?:module\.)?exports\.)(?P<name>[A-Za-z_$][\w$]*)\b[^=\n]*=(?![=>])", re.M)
 _CHECK = re.compile(r"^[ \t]*(?:describe|context|suite|it|test|specify)(?:\.\w+)?\([ \t]*(?P<quote>)", re.M)
-_ROUTE = re.compile(r"^[ \t]*(?:\w*[aA]pp|\w*[rR]outer|server|api|fastify)\.(?P<name>get|post|put|patch|delete|GET|POST|PUT|PATCH|DELETE)\([ \t]*(?P<quote>)", re.M)
+_ROUTE = re.compile(r"^[ \t]*(?:\w*[aA]pp|\w*[rR]outer|server|api|fastify)\.(?P<name>get|post|put|patch|delete|GET|POST|PUT|PATCH|DELETE)\(\s*(?P<quote>)", re.M)
+_CHAIN = re.compile(r"""^[ \t]*(?:\w*[aA]pp|\w*[rR]outer|server|api)\s*\.route(\()\s*""", re.M)  # `router.route("/x").get(…).post(…)`
+_LINK = re.compile(r"\s*(\.)(get|post|put|patch|delete)(\()")
 _QUOTED = re.compile(r"""(["'`])((?:\\.|(?!\1)[^\\\n]){1,160})\1""")
 _NEVER = set("if for while switch catch function return with synchronized using lock foreach match when guard unless do "
              "new else throw case await typeof sizeof defined assert elif constructor_ super".split())
@@ -162,6 +164,12 @@ def _heads(path: str, text: str, code: str, pairs: dict[int, int], test: bool) -
         for m in _ROUTE.finditer(code) if not test else ():
             if (name := _QUOTED.match(text, m.end())) and name[2].startswith("/"):
                 found.append((m.start(), m.end(), SymbolKind.ROUTE, f"{m['name'].upper()} {name[2]}", ""))
+        for m in _CHAIN.finditer(code) if not test else ():
+            if (name := _QUOTED.match(text, m.end())) and name[2].startswith("/"):
+                at = pairs.get(m.start(1), len(code)) + 1
+                while verb := _LINK.match(code, at):
+                    found.append((verb.start(1), verb.end(), SymbolKind.ROUTE, f"{verb[2].upper()} {name[2]}", ""))
+                    at = pairs.get(verb.start(3), len(code)) + 1
     if path.endswith(JS + TYPED):
         for m in _METHOD.finditer(code):
             words = set(m["words"].split())
@@ -199,6 +207,8 @@ def read(path: str, text: str, test: bool = False) -> Source:
             end = bisect_right(starts, stop)
         while open_parts and open_parts[-1].end_line < line:
             open_parts.pop()
+        if open_parts and open_parts[-1].line == line and kind is SymbolKind.ROUTE and open_parts[-1].kind is SymbolKind.ROUTE:
+            open_parts.pop()  # two addresses answered on one line
         if open_parts and open_parts[-1].line == line and kind is not SymbolKind.TEST:
             continue  # the same definition, seen by two patterns
         name = re.sub(r"^(?:module\.)?exports\.", "", name).replace(".prototype.", ".")

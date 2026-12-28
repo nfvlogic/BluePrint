@@ -121,10 +121,14 @@ action and follow it, step by step, from the screen that calls it to the data it
 
 ## 4. See what people can do
 
-**Features** turns a web app into cards, such as create an account, sign in or delete a post. Play one through step by
-step, with the line of code behind each step, or print the whole app on one page.
+**Features** turns a web app into cards, such as create an account, sign in or delete a post. Open one to read its story
+in the app's own words: what you choose, what you fill in, what gets saved and what can stop you. Then play it through
+step by step, with the line of code behind each step, or print the whole app on one page.
 
-![Features: cards such as Create an account, Sign in and Delete a post](web/screens/features.png)
+![The story of "Create a post" in an example blog, then the same thing step by step](web/screens/story.png)
+
+The stories are at their best in Flask and Django apps that make their own pages. Express apps have them too, though
+they say less, above all when the app has no pages of its own.
 
 For Flask apps, **Learn this app** also walks through how it starts, how a page reaches the browser, what happens when a
 form is sent, where data is saved and how login protects a page.
@@ -134,9 +138,11 @@ form is sent, where data is saved and how login protects a page.
 | Your app | The map and plain words | Feature cards |
 |---|---|---|
 | Flask | Yes, at its best, with the popular add-ons | Yes, with stories, plus **Learn this app** |
-| Express, FastAPI | Yes | Yes, with shorter stories |
+| Django | Yes | Yes, with stories |
+| Express | Yes | Yes, with shorter stories |
+| FastAPI | Yes | Yes, without stories |
 | Runs only in the browser (a game, a site) | Yes | The buttons on its pages |
-| Django and other Python | Yes | Only buttons written into its pages |
+| Other Python | Yes | Only buttons written into its pages |
 | Go, Rust, Java, C, C++, C#, Ruby, PHP, Swift, Kotlin | Yes, read by pattern | Limited or none |
 | A library | Yes | None: there is nothing to click |
 
@@ -191,6 +197,7 @@ Plain Python and plain JavaScript, with no packages to install.
 | `blueprint/lines.py`, `patterns.py` | What each line does: Python from its syntax tree, other languages by pattern |
 | `blueprint/phrases.py`, `words.py`, `known.py` | Turns types, conditions and names into plain English |
 | `blueprint/explain.py` | Puts each part into words, and picks its examples from the tests |
+| `blueprint/stories.py` | Reads the page titles, fields, buttons and messages that tell each feature's story, and the routes of Django and Express |
 | `blueprint/page.py` | Writes a page for each app, or `web/data.js` for the four examples (`--output web/data.js`) |
 | `blueprint/serve.py` | The welcome screen's small server: imports a folder or a repository, on this computer only |
 | `web/app.js` | The map and the panel, in plain JavaScript on one canvas |

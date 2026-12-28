@@ -848,6 +848,8 @@ function story(p) {
   if (p.says) out.push(`<p class="says">${rich(p.says)}</p><p class="from">${FROM[p.from]}</p>`);
   if (meanings.length) out.push(`<dl class="words">${meanings.map(([means, w]) => `<dt>${esc(w[0].toUpperCase() + w.slice(1))}</dt><dd>${rich(means)}</dd>`).join("")}</dl>`);
 
+  const part = p.i > 0 ? [...(usedBy().get(p.i) || [])] : [];
+  if (part.length) out.push(`<h3>Used when someone<small>click to see the story</small></h3>${chips(part.slice(0, 12))}`);
   const facts = P.facts[p.i] || [], shown = P.examples[p.i] || [];
   if (facts.length) {
     const rows = facts.map(([label, words, line], i) => `<li><button type="button" data-line="${line}"><i>${label === facts[i - 1]?.[0] ? "" : p.kind === "class" || p.kind === "type" ? "To make one" : FACTS[label]}</i><span>${rich(words[0] === "`" ? words : words[0].toUpperCase() + words.slice(1))}</span></button></li>`);
