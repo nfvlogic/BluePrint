@@ -222,3 +222,10 @@ def callback():
     said = told(tmp_path, build(tmp_path, files))
     assert feature(said, "Follow a user")["kind"] == "edit"
     assert next(f for f in said if f["address"] == "/callback")["kind"] == "data"  # nothing to say, so not listed
+
+
+def test_a_form_left_open_does_not_hang(tmp_path: Path):
+    files = dict(FLASK)
+    files["templates/top.html"] = "<form method='post'><a href='/'>Home</a>" + "<% x %>\n" * 60
+    files["templates/start.html"] = "<form " + "<% x %> " * 60
+    assert stories(build(tmp_path, files))  # the other half of such a form is in another file

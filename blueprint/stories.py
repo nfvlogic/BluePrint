@@ -25,6 +25,8 @@ from .phrases import split
 _SCREENS = (".html", ".htm", ".jinja", ".jinja2", ".j2", ".ejs", ".hbs", ".handlebars")
 _VARIABLE = re.compile(r"\{\{.*?\}\}|<%[=-].*?%>|\$\{[^}]*\}", re.S)
 _LOGIC = re.compile(r"\{%.*?%\}|\{#.*?#\}|<%(?![=-]).*?%>|<!--.*?-->|<(script|style)\b.*?</\1>", re.S)
+# What may stand inside a tag. Each character can be read only one way: with two, a tag left open takes forever.
+_INSIDE = r"""(?:[^<>"']|<%(?:[^%]|%(?!>))*%>|"[^"]*"|'[^']*')*"""
 _ATTRIBUTE = re.compile(r"""([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')""")
 _GUARD = re.compile(r"(?i)\b(require[sd]?_?(log(ged)?_?in|auth\w*|user)|login_?required|is_?(auth\w*|logged_?in)|ensure_?(auth\w*|logged_?in)|check_?auth\w*|"
                     r"authenticate\w*|verify_?(token|jwt|user)|protect|jwt_?required|auth\.required|permission_required|staff_member_required|user_passes_test|LoginRequiredMixin|PermissionRequiredMixin)\b")
@@ -78,9 +80,9 @@ class Screen:
         if not self.title:
             self.title = basename(path).split(".")[0].replace("_", " ").replace("-", " ").capitalize()
         labels = {a["for"]: _plain(m[2]) for m in re.finditer(r"<label\b([^>]*)>(.*?)</label>", shown, re.S | re.I) if (a := _attributes(m[1])).get("for")}
-        for m in re.finditer(r"<form\b((?:[^>\"']|\"[^\"]*\"|'[^']*'|<%.*?%>)*)>(.*?)</form>", shown, re.S | re.I):
+        for m in re.finditer(rf"<form\b({_INSIDE})>(.*?)</form>", shown, re.S | re.I):
             body, fields, button = m[2], [], ""
-            for f in re.finditer(r"<(input|textarea|select)\b((?:\"[^\"]*\"|'[^']*'|<%.*?%>|[^>\"'])*)>", body, re.I):
+            for f in re.finditer(rf"<(input|textarea|select)\b({_INSIDE})>", body, re.I):
                 a = _attributes(f[2])
                 kind = a.get("type", "text").lower()
                 if kind in ("submit", "button"):
@@ -98,7 +100,7 @@ class Screen:
                 button = _plain(said[1]) or button
             a = _attributes(m[1])
             self.forms.append({"to": a.get("action", ""), "verb": a.get("method", "get").upper(), "fields": fields, "button": button, "line": shown.count("\n", 0, m.start()) + 1})
-        for m in re.finditer(r"<a\b((?:\"[^\"]*\"|'[^']*'|<%.*?%>|[^>\"'])*)>(.*?)</a>", shown, re.S | re.I):
+        for m in re.finditer(rf"<a\b({_INSIDE})>(.*?)</a>", shown, re.S | re.I):
             if to := _attributes(m[1]).get("href"):
                 self.links.append((to, _plain(m[2])))
 
